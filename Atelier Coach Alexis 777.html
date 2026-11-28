@@ -1,0 +1,2095 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <!-- Viewport & PWA / Mobile Presentation Meta Tags -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#F97316">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Alexis 777">
+    <title>Atelier Coach Alexis 777 — Gestion Motos & Crédits</title>
+
+    <!-- Dynamic PWA Manifest Link (populated via JS Blob so the single HTML file works as a PWA) -->
+    <link id="pwa-manifest-link" rel="manifest" href="">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Inter & Chakra Petch -->
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Chakra Petch', 'sans-serif'],
+                    },
+                    colors: {
+                        atelier: {
+                            950: '#070B14',
+                            900: '#0F172A',
+                            800: '#1E293B',
+                            700: '#334155',
+                            orange: '#F97316',
+                            green: '#16A34A',
+                            red: '#DC2626',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* Pulsing animation while listening via microphone */
+        @keyframes pulse-mic {
+            0% { transform: scale(0.94); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.75); }
+            70% { transform: scale(1.03); box-shadow: 0 0 0 18px rgba(220, 38, 38, 0); }
+            100% { transform: scale(0.94); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+        }
+        .mic-active {
+            animation: pulse-mic 1.2s infinite;
+            background-color: #DC2626 !important;
+            color: #FFFFFF !important;
+        }
+        body {
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+    </style>
+</head>
+<body class="bg-atelier-950 text-white font-sans min-h-screen flex flex-col select-none">
+
+    <!-- Toast Notifications Container (never uses alert/confirm) -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+    <!-- ===================================================================== -->
+    <!-- ÉCRAN 0 : CONNEXION / INSCRIPTION PAR NUMÉRO + CODE PIN (4 CHIFFRES) -->
+    <!-- ===================================================================== -->
+    <div id="auth-screen" class="min-h-screen flex flex-col justify-center items-center p-4 sm:p-6 bg-gradient-to-b from-atelier-900 to-atelier-950">
+        <div class="w-full max-w-md bg-atelier-800 border-2 border-atelier-700 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5">
+
+            <!-- Logo & Titre Atelier -->
+            <div class="text-center space-y-2">
+                <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center text-atelier-950 shadow-xl shadow-orange-500/30">
+                    <i class="fa-solid fa-motorcycle text-4xl"></i>
+                </div>
+                <h1 class="font-display font-bold text-2xl sm:text-3xl tracking-wide text-white pt-1">
+                    ATELIER <span class="text-orange-500">COACH ALEXIS 777</span>
+                </h1>
+                <p class="text-sm text-slate-300 font-medium">
+                    110cc–200cc • Tricycles • Électriques • Crédits & Entretiens
+                </p>
+            </div>
+
+            <!-- Bouton Aide Vocale Connexion -->
+            <button type="button" onclick="speakLoginHelp()" class="w-full min-h-[52px] py-3 px-4 rounded-2xl bg-blue-600/20 border border-blue-500/40 text-blue-300 font-bold text-sm flex items-center justify-center gap-2 active:scale-95 transition">
+                <i class="fa-solid fa-volume-high text-lg"></i>
+                <span>Écouter comment ça marche</span>
+            </button>
+
+            <!-- Formulaire Numéro de Téléphone + Code PIN à 4 chiffres -->
+            <div class="space-y-4">
+                <div>
+                    <label for="login-phone-input" class="block text-xs font-extrabold uppercase text-orange-400 mb-1.5">
+                        <i class="fa-solid fa-phone mr-1"></i> Numéro de Téléphone (Clé de récupération)
+                    </label>
+                    <div class="flex gap-2">
+                        <input type="tel" id="login-phone-input" value="07 11 40 91 29" placeholder="Ex: 07 11 40 91 29" inputmode="tel"
+                            class="flex-1 min-w-0 min-h-[58px] px-4 rounded-2xl bg-atelier-950 border-2 border-atelier-700 focus:border-orange-500 focus:outline-none text-xl font-extrabold tracking-wider text-white">
+                        <button type="button" onclick="dictatePhoneLogin()" title="Dicter mon numéro"
+                            class="min-w-[58px] min-h-[58px] rounded-2xl bg-atelier-700 hover:bg-orange-500 hover:text-atelier-950 text-white flex items-center justify-center text-xl shrink-0 transition active:scale-95">
+                            <i class="fa-solid fa-microphone"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="login-pin-input" class="block text-xs font-extrabold uppercase text-slate-300 mb-1.5">
+                        <i class="fa-solid fa-lock mr-1 text-orange-400"></i> Code PIN Secret (4 chiffres)
+                    </label>
+                    <input type="password" id="login-pin-input" maxlength="4" value="0777" placeholder="••••" inputmode="numeric"
+                        class="w-full min-h-[58px] px-4 rounded-2xl bg-atelier-950 border-2 border-atelier-700 focus:border-orange-500 focus:outline-none text-2xl font-extrabold tracking-[0.5em] text-center text-white">
+                    <p class="text-xs text-slate-400 mt-1.5 text-center">
+                        Gardez ce numéro et ce code à 4 chiffres pour retrouver vos factures même en cas de perte du téléphone.
+                    </p>
+                </div>
+
+                <button id="btn-login-submit" type="button" onclick="handlePhoneLogin()"
+                    class="w-full min-h-[64px] rounded-2xl bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 text-white font-black text-lg uppercase tracking-wide shadow-xl shadow-green-600/30 flex items-center justify-center gap-3 active:scale-95 transition">
+                    <i class="fa-solid fa-right-to-bracket text-2xl"></i>
+                    <span>ACCÉDER À MON ATELIER</span>
+                </button>
+            </div>
+
+            <!-- Accès direct au guide Hébergement / PWA / Play Store depuis l'écran d'accueil -->
+            <button type="button" onclick="openHelpModal()"
+                class="w-full min-h-[50px] rounded-2xl bg-atelier-900 border border-atelier-700 hover:border-orange-500 text-slate-200 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+                <i class="fa-solid fa-circle-question text-orange-400 text-base"></i>
+                <span>Aide : Lien web, Écran d'accueil (PWA) & Play Store</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- APPLICATION PRINCIPALE (CONNECTÉE)                                    -->
+    <!-- ===================================================================== -->
+    <div id="app-shell" class="hidden flex-1 flex flex-col pb-28">
+
+        <!-- BARRE SUPÉRIEURE -->
+        <header class="sticky top-0 z-30 bg-atelier-900/95 backdrop-blur-md border-b-2 border-atelier-700 px-3 py-2.5 shadow-lg">
+            <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-11 h-11 rounded-2xl bg-orange-500 flex items-center justify-center text-atelier-950 shrink-0 shadow">
+                        <i class="fa-solid fa-motorcycle text-xl"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="font-display font-bold text-sm sm:text-base text-white truncate">
+                            ATELIER COACH ALEXIS 777
+                        </div>
+                        <div id="sync-status-row" class="flex items-center gap-1.5 text-xs font-bold text-emerald-400 truncate">
+                            <span id="cloud-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                            <span id="header-saved-phone" class="truncate">Cloud : 07 11 40 91 29</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <!-- Bouton Installer PWA (visible quand le navigateur propose l'installation) -->
+                    <button id="btn-install-pwa" type="button" onclick="triggerPwaInstall()" title="Installer l'application"
+                        class="hidden px-2.5 h-11 rounded-xl bg-orange-500 text-atelier-950 font-black text-xs items-center gap-1.5 active:scale-95 transition">
+                        <i class="fa-solid fa-download"></i>
+                        <span class="hidden sm:inline">Installer</span>
+                    </button>
+
+                    <!-- Bouton Aide (Hébergement / PWA / Play Store) -->
+                    <button type="button" onclick="openHelpModal()" title="Aide Hébergement, PWA & Play Store"
+                        class="w-11 h-11 rounded-xl bg-atelier-800 border border-atelier-700 hover:border-orange-500 text-orange-400 flex items-center justify-center text-lg active:scale-95 transition">
+                        <i class="fa-solid fa-circle-question"></i>
+                    </button>
+
+                    <!-- Bouton Lecture Vocale Statut -->
+                    <button type="button" onclick="speakCloudStatus()" title="Écouter le statut"
+                        class="w-11 h-11 rounded-xl bg-blue-600/25 border border-blue-500/40 text-blue-300 flex items-center justify-center text-lg active:scale-95 transition">
+                        <i class="fa-solid fa-volume-high"></i>
+                    </button>
+
+                    <!-- Changer de numéro -->
+                    <button type="button" onclick="logoutWorkshop()" title="Changer de numéro"
+                        class="px-3 h-11 rounded-xl bg-atelier-800 border border-atelier-700 text-slate-300 hover:text-orange-400 text-xs font-extrabold flex items-center gap-1.5 active:scale-95 transition">
+                        <i class="fa-solid fa-phone-flip"></i>
+                        <span class="hidden sm:inline">N°</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- ZONE DES 3 ONGLETS -->
+        <main class="flex-1 max-w-2xl w-full mx-auto px-3 pt-4">
+
+            <!-- ============================================================= -->
+            <!-- ONGLET 1 : MOTOS / CRÉDITS (EN ATTENTE & RÉCUPÉRATIONS)       -->
+            <!-- ============================================================= -->
+            <section id="tab-motos" class="space-y-4">
+
+                <!-- Recherche + Bouton Micro -->
+                <div class="flex items-center gap-2">
+                    <div class="relative flex-1 min-w-0">
+                        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-lg"></i>
+                        <input type="text" id="search-input" oninput="renderMotosList()" placeholder="Nom client, moto ou pièce..."
+                            class="w-full min-h-[58px] pl-11 pr-10 rounded-2xl bg-atelier-800 border-2 border-atelier-700 focus:border-orange-500 focus:outline-none text-base font-bold text-white placeholder-slate-400">
+                        <button id="btn-clear-search" type="button" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 p-1">
+                            <i class="fa-solid fa-circle-xmark text-xl"></i>
+                        </button>
+                    </div>
+                    <button id="btn-voice-search" type="button" onclick="startVoiceSearch()"
+                        class="min-w-[64px] min-h-[58px] rounded-2xl bg-orange-500 hover:bg-orange-400 text-atelier-950 font-black flex flex-col items-center justify-center shadow-lg shrink-0 active:scale-95 transition">
+                        <i class="fa-solid fa-microphone text-xl"></i>
+                        <span class="text-[10px] font-black uppercase">Dire</span>
+                    </button>
+                </div>
+
+                <!-- 2 Gros Boutons Filtres -->
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" id="filter-pending" onclick="setListFilter('pending')"
+                        class="min-h-[54px] px-3 rounded-2xl bg-red-600 text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition">
+                        <i class="fa-solid fa-motorcycle"></i>
+                        <span>À Récupérer / Crédits (<span id="badge-pending-count">0</span>)</span>
+                    </button>
+                    <button type="button" id="filter-all" onclick="setListFilter('all')"
+                        class="min-h-[54px] px-3 rounded-2xl bg-atelier-800 border border-atelier-700 text-slate-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+                        <i class="fa-solid fa-list-check"></i>
+                        <span>Toutes les motos (<span id="badge-all-count">0</span>)</span>
+                    </button>
+                </div>
+
+                <!-- Liste des Cartes Motos -->
+                <div id="motos-list-container" class="space-y-3.5">
+                    <div class="text-center py-12 text-slate-400">
+                        <i class="fa-solid fa-spinner fa-spin text-3xl text-orange-500 mb-2"></i>
+                        <p class="font-bold">Chargement des dossiers de l'atelier...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================= -->
+            <!-- ONGLET 2 : NOUVELLE MOTO / FACTURE (DICTÉE VOCALE)            -->
+            <!-- ============================================================= -->
+            <section id="tab-new" class="hidden space-y-4">
+
+                <!-- Gros Bouton Dictée Globale -->
+                <button id="btn-magic-dictation" type="button" onclick="startMagicVoiceDictation()"
+                    class="w-full min-h-[96px] p-4 rounded-3xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-atelier-950 shadow-xl shadow-orange-500/25 flex items-center gap-4 active:scale-[0.98] transition text-left">
+                    <div class="w-16 h-16 rounded-2xl bg-atelier-950 text-orange-500 flex items-center justify-center shrink-0 shadow-inner">
+                        <i class="fa-solid fa-microphone-lines text-3xl"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="font-black text-lg sm:text-xl uppercase leading-tight">
+                            🎙️ DICTER TOUT EN UNE FOIS
+                        </div>
+                        <div class="text-xs sm:text-sm font-bold text-atelier-950/90 mt-1">
+                            Ex : "Client Moussa moto Apsonic 125 bougie 2500 huile moteur 4000"
+                        </div>
+                    </div>
+                </button>
+
+                <!-- Retour visuel de ce que le micro a entendu -->
+                <div id="voice-feedback-box" class="hidden p-3.5 rounded-2xl bg-blue-950/80 border-2 border-blue-500 text-blue-200 text-sm font-bold flex items-center gap-3">
+                    <i class="fa-solid fa-wave-square text-xl text-orange-400 animate-pulse shrink-0"></i>
+                    <span id="voice-feedback-text">Écoute en cours... Parlez clairement</span>
+                </div>
+
+                <!-- ÉTAPE 1 : CLIENT & MOTO -->
+                <div class="bg-atelier-800 border-2 border-atelier-700 rounded-3xl p-4 space-y-4">
+                    <div class="flex items-center gap-2 text-orange-400 font-black text-base uppercase">
+                        <span class="w-7 h-7 rounded-full bg-orange-500 text-atelier-950 flex items-center justify-center text-sm">1</span>
+                        <span>Client & Engin</span>
+                    </div>
+
+                    <!-- Nom du client -->
+                    <div>
+                        <label for="input-client-name" class="block text-xs font-extrabold uppercase text-slate-300 mb-1">Nom du Client *</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="input-client-name" placeholder="Ex: Moussa Koné"
+                                class="flex-1 min-w-0 min-h-[56px] px-4 rounded-2xl bg-atelier-950 border-2 border-atelier-700 focus:border-orange-500 focus:outline-none text-lg font-bold text-white">
+                            <button type="button" onclick="dictateSingleField('input-client-name', 'text')" title="Dicter le nom"
+                                class="min-w-[56px] min-h-[56px] rounded-2xl bg-orange-500/20 border-2 border-orange-500 text-orange-400 flex items-center justify-center text-xl shrink-0 active:scale-95">
+                                <i class="fa-solid fa-microphone"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Téléphone client -->
+                    <div>
+                        <label for="input-client-phone" class="block text-xs font-extrabold uppercase text-slate-300 mb-1">Téléphone Client (WhatsApp)</label>
+                        <div class="flex gap-2">
+                            <input type="tel" id="input-client-phone" placeholder="Ex: 07 08 09 10 11" inputmode="tel"
+                                class="flex-1 min-w-0 min-h-[56px] px-4 rounded-2xl bg-atelier-950 border-2 border-atelier-700 focus:border-orange-500 focus:outline-none text-lg font-bold text-white">
+                            <button type="button" onclick="dictateSingleField('input-client-phone', 'phone')" title="Dicter le téléphone"
+                                class="min-w-[56px] min-h-[56px] rounded-2xl bg-atelier-700 text-white flex items-center justify-center text-xl shrink-0 active:scale-95">
+                                <i class="fa-solid fa-microphone"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Modèle / Cylindrée / Type -->
+                    <div>
+                        <label for="input-moto-model" class="block text-xs font-extrabold uppercase text-slate-300 mb-1">Moto / Tricycle / Électrique *</label>
+                        <div class="flex gap-2 mb-2.5">
+                            <input type="text" id="input-moto-model" placeholder="Ex: Apsonic 150cc"
+                                class="flex-1 min-w-0 min-h-[56px] px-4 rounded-2xl bg-atelier-950 border-2 border-atelier-700 focus:border-orange-500 focus:outline-none text-lg font-bold text-white">
+                            <button type="button" onclick="dictateSingleField('input-moto-model', 'text')" title="Dicter le modèle"
+                                class="min-w-[56px] min-h-[56px] rounded-2xl bg-orange-500/20 border-2 border-orange-500 text-orange-400 flex items-center justify-center text-xl shrink-0 active:scale-95">
+                                <i class="fa-solid fa-microphone"></i>
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" onclick="pickMoto('Apsonic 125cc')" class="min-h-[46px] px-2 rounded-xl bg-atelier-900 border border-atelier-700 hover:border-orange-500 font-extrabold text-xs sm:text-sm truncate">Apsonic</button>
+                            <button type="button" onclick="pickMoto('Sanya 150cc')" class="min-h-[46px] px-2 rounded-xl bg-atelier-900 border border-atelier-700 hover:border-orange-500 font-extrabold text-xs sm:text-sm truncate">Sanya</button>
+                            <button type="button" onclick="pickMoto('TVS 125cc')" class="min-h-[46px] px-2 rounded-xl bg-atelier-900 border border-atelier-700 hover:border-orange-500 font-extrabold text-xs sm:text-sm truncate">TVS</button>
+                            <button type="button" onclick="pickMoto('Yamaha 125cc')" class="min-h-[46px] px-2 rounded-xl bg-atelier-900 border border-atelier-700 hover:border-orange-500 font-extrabold text-xs sm:text-sm truncate">Yamaha</button>
+                            <button type="button" onclick="pickMoto('Haojue 150cc')" class="min-h-[46px] px-2 rounded-xl bg-atelier-900 border border-atelier-700 hover:border-orange-500 font-extrabold text-xs sm:text-sm truncate">Haojue</button>
+                            <button type="button" onclick="pickMoto('Tricycle 200cc')" class="min-h-[46px] px-2 rounded-xl bg-atelier-900 border border-atelier-700 hover:border-orange-500 font-extrabold text-xs sm:text-sm truncate">Tricycle</button>
+                            <button type="button" onclick="pickMoto('Moto Électrique')" class="col-span-3 min-h-[44px] px-3 rounded-xl bg-atelier-900 border border-atelier-700 hover:border-orange-500 font-extrabold text-xs sm:text-sm text-orange-300">
+                                <i class="fa-solid fa-bolt mr-1"></i> Moto Électrique (110cc–200cc équivalent)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ÉTAPE 2 : PIÈCES REMPLACÉES & PRIX (FCFA) -->
+                <div class="bg-atelier-800 border-2 border-atelier-700 rounded-3xl p-4 space-y-4">
+                    <div class="flex items-center gap-2 text-orange-400 font-black text-base uppercase">
+                        <span class="w-7 h-7 rounded-full bg-orange-500 text-atelier-950 flex items-center justify-center text-sm">2</span>
+                        <span>Pièces Remplacées & Prix (FCFA)</span>
+                    </div>
+
+                    <!-- Bouton Vocal : Dire une pièce et son prix -->
+                    <button id="btn-dictate-part" type="button" onclick="dictateOnePartAndPrice()"
+                        class="w-full min-h-[58px] px-4 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-black text-base flex items-center justify-center gap-2.5 shadow-lg active:scale-95 transition">
+                        <i class="fa-solid fa-microphone text-xl"></i>
+                        <span>🎙️ Dire une pièce et son prix</span>
+                    </button>
+
+                    <!-- Ajout manuel rapide -->
+                    <div class="flex gap-2">
+                        <input type="text" id="input-part-name" placeholder="Pièce (ex: Kit chaîne)"
+                            class="flex-1 min-w-0 min-h-[56px] px-3.5 rounded-2xl bg-atelier-950 border-2 border-atelier-700 focus:border-orange-500 focus:outline-none text-base font-bold text-white">
+                        <input type="number" id="input-part-price" placeholder="FCFA" inputmode="numeric"
+                            class="w-28 sm:w-32 min-h-[56px] px-3 rounded-2xl bg-atelier-950 border-2 border-atelier-700 focus:border-orange-500 focus:outline-none text-base font-extrabold text-orange-400">
+                        <button type="button" onclick="addManualPart()" title="Ajouter la pièce"
+                            class="min-w-[56px] min-h-[56px] rounded-2xl bg-orange-500 hover:bg-orange-400 text-atelier-950 font-black text-xl flex items-center justify-center shrink-0 shadow active:scale-95">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                    </div>
+
+                    <!-- Liste des pièces ajoutées -->
+                    <div id="draft-parts-container" class="space-y-2">
+                        <div class="text-center py-4 text-sm text-slate-400 font-medium bg-atelier-950/60 rounded-2xl">
+                            Aucune pièce ajoutée pour l'instant
+                        </div>
+                    </div>
+
+                    <!-- Total Facture -->
+                    <div class="p-4 rounded-2xl bg-atelier-950 border-2 border-orange-500/40 flex items-center justify-between">
+                        <span class="font-black text-base uppercase text-slate-300">TOTAL :</span>
+                        <span id="draft-total-display" class="font-display font-bold text-2xl sm:text-3xl text-orange-400">0 FCFA</span>
+                    </div>
+                </div>
+
+                <!-- ÉTAPE 2B : PHOTOS DE LA MOTO / PIÈCES -->
+                <div class="bg-atelier-800 border-2 border-atelier-700 rounded-3xl p-4 space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 text-orange-400 font-black text-base uppercase">
+                            <span class="w-7 h-7 rounded-full bg-orange-500 text-atelier-950 flex items-center justify-center text-sm"><i class="fa-solid fa-camera"></i></span>
+                            <span>📷 Photos de la moto / pièces</span>
+                        </div>
+                        <span id="draft-photos-count" class="text-xs font-extrabold text-slate-400">0 photo(s)</span>
+                    </div>
+
+                    <!-- Entrées fichiers cachées (Caméra arrière + Galerie) -->
+                    <input type="file" id="draft-camera-input" accept="image/*" capture="environment" class="hidden" onchange="handleDraftPhotoSelected(event)">
+                    <input type="file" id="draft-gallery-input" accept="image/*" multiple class="hidden" onchange="handleDraftPhotoSelected(event)">
+
+                    <!-- Choix de l'étiquette photo : Moto à l'arrivée ou Pièces remplacées -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="tag-btn-arrivee" onclick="setPhotoTag('arrivee', 'draft')"
+                            class="min-h-[48px] px-3 rounded-2xl bg-orange-500 text-atelier-950 font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow transition">
+                            <i class="fa-solid fa-motorcycle"></i>
+                            <span>Moto à l'arrivée</span>
+                        </button>
+                        <button type="button" id="tag-btn-pieces" onclick="setPhotoTag('pieces', 'draft')"
+                            class="min-h-[48px] px-3 rounded-2xl bg-atelier-950 border border-atelier-700 text-slate-300 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+                            <i class="fa-solid fa-gears"></i>
+                            <span>Pièces remplacées</span>
+                        </button>
+                    </div>
+
+                    <!-- Gros boutons Appareil Photo & Galerie -->
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" onclick="triggerPhotoCapture('camera', 'draft')"
+                            class="min-h-[58px] px-3 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-black text-sm flex items-center justify-center gap-2 shadow-lg active:scale-95 transition">
+                            <i class="fa-solid fa-camera text-xl"></i>
+                            <span>Prendre photo</span>
+                        </button>
+                        <button type="button" onclick="triggerPhotoCapture('gallery', 'draft')"
+                            class="min-h-[58px] px-3 rounded-2xl bg-atelier-700 hover:bg-atelier-600 text-white font-black text-sm flex items-center justify-center gap-2 border border-slate-600 active:scale-95 transition">
+                            <i class="fa-solid fa-images text-xl text-orange-400"></i>
+                            <span>Galerie</span>
+                        </button>
+                    </div>
+
+                    <!-- Aperçu miniatures des photos du brouillon -->
+                    <div id="draft-photos-container" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                        <div class="col-span-2 sm:col-span-3 text-center py-4 text-sm text-slate-400 font-medium bg-atelier-950/60 rounded-2xl">
+                            Aucune photo ajoutée (optionnel : état moto ou pièces changées)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ÉTAPE 3 : AVANCE / CRÉDIT -->
+                <div class="bg-atelier-800 border-2 border-atelier-700 rounded-3xl p-4 space-y-3">
+                    <div class="flex items-center gap-2 text-orange-400 font-black text-base uppercase">
+                        <span class="w-7 h-7 rounded-full bg-orange-500 text-atelier-950 flex items-center justify-center text-sm">3</span>
+                        <span>Avance Payée (0 = Crédit / À récupérer)</span>
+                    </div>
+                    <p class="text-xs text-slate-300 font-medium">
+                        Laissez <strong class="text-white">0</strong> si le client n'a pas encore payé et viendra récupérer sa moto plus tard.
+                    </p>
+                    <div class="flex gap-2">
+                        <input type="number" id="input-advance-paid" value="0" oninput="updateDraftSummary()" inputmode="numeric"
+                            class="flex-1 min-w-0 min-h-[58px] px-4 rounded-2xl bg-atelier-950 border-2 border-atelier-700 focus:border-green-500 focus:outline-none text-xl font-black text-emerald-400">
+                        <button type="button" onclick="dictateSingleField('input-advance-paid', 'number')" title="Dicter l'avance"
+                            class="min-w-[54px] min-h-[58px] rounded-2xl bg-atelier-700 text-white flex items-center justify-center text-xl shrink-0">
+                            <i class="fa-solid fa-microphone"></i>
+                        </button>
+                        <button type="button" onclick="setDraftFullPaid()"
+                            class="px-3 min-h-[58px] rounded-2xl bg-emerald-600/20 border-2 border-emerald-500 text-emerald-400 font-black text-xs uppercase shrink-0">
+                            Tout Payé
+                        </button>
+                    </div>
+                    <div class="flex justify-between items-center pt-1 text-base font-extrabold">
+                        <span class="text-slate-300">Reste à payer (Crédit) :</span>
+                        <span id="draft-remaining-display" class="text-red-400 text-xl">0 FCFA</span>
+                    </div>
+                </div>
+
+                <!-- GROS BOUTON ENREGISTRER -->
+                <button id="btn-save-moto" type="button" onclick="saveNewMotoRecord()"
+                    class="w-full min-h-[68px] rounded-3xl bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 text-white font-black text-xl uppercase tracking-wide shadow-2xl shadow-green-600/30 flex items-center justify-center gap-3 active:scale-95 transition">
+                    <i class="fa-solid fa-circle-check text-2xl"></i>
+                    <span>✅ ENREGISTRER LA MOTO</span>
+                </button>
+            </section>
+
+            <!-- ============================================================= -->
+            <!-- ONGLET 3 : MON BILAN (CRÉDITS À RÉCUPÉRER & ENCAISSÉ)         -->
+            <!-- ============================================================= -->
+            <section id="tab-bilan" class="hidden space-y-4">
+
+                <!-- Bouton Écouter le Bilan -->
+                <button type="button" onclick="speakFinancialSummary()"
+                    class="w-full min-h-[64px] px-4 rounded-3xl bg-blue-600 hover:bg-blue-500 text-white font-black text-lg flex items-center justify-center gap-3 shadow-xl active:scale-95 transition">
+                    <i class="fa-solid fa-volume-high text-2xl"></i>
+                    <span>🔊 Écouter mon bilan à voix haute</span>
+                </button>
+
+                <!-- Total à récupérer (Crédits) -->
+                <div class="bg-gradient-to-br from-red-600 to-rose-700 rounded-3xl p-6 text-white shadow-xl space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-black uppercase tracking-wider opacity-90">Total Crédits / À Récupérer</span>
+                        <i class="fa-solid fa-hand-holding-dollar text-3xl opacity-80"></i>
+                    </div>
+                    <div id="bilan-total-credits" class="font-display font-bold text-4xl sm:text-5xl">0 FCFA</div>
+                    <div id="bilan-count-pending" class="text-sm font-bold text-red-100 pt-1">
+                        0 moto en attente de paiement / récupération
+                    </div>
+                </div>
+
+                <!-- Total Encaissé -->
+                <div class="bg-gradient-to-br from-emerald-600 to-green-700 rounded-3xl p-6 text-white shadow-xl space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-black uppercase tracking-wider opacity-90">Total Argent Encaissé</span>
+                        <i class="fa-solid fa-sack-dollar text-3xl opacity-80"></i>
+                    </div>
+                    <div id="bilan-total-paid" class="font-display font-bold text-4xl sm:text-5xl">0 FCFA</div>
+                    <div id="bilan-count-total" class="text-sm font-bold text-emerald-100 pt-1">
+                        0 facture enregistrée au total
+                    </div>
+                </div>
+
+                <!-- Carte Sauvegarde & Numéro Atelier -->
+                <div class="bg-atelier-800 border-2 border-atelier-700 rounded-3xl p-5 space-y-2 text-center">
+                    <i class="fa-solid fa-shield-halved text-3xl text-orange-400"></i>
+                    <div class="font-extrabold text-base text-white">Récupération par Numéro & PIN</div>
+                    <p id="bilan-cloud-phone" class="text-sm text-slate-300 font-bold">
+                        Compte actif : 07 11 40 91 29
+                    </p>
+                    <p class="text-xs text-slate-400">
+                        Contact Atelier Coach Alexis 777 : 07 11 40 91 29
+                    </p>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- BARRE DE NAVIGATION INFÉRIEURE (3 ONGLETS) -->
+        <nav class="fixed bottom-0 inset-x-0 z-30 bg-atelier-900/95 backdrop-blur-md border-t-2 border-atelier-700 px-2 py-2">
+            <div class="max-w-2xl mx-auto grid grid-cols-3 gap-2">
+                <button type="button" id="nav-motos" onclick="switchTab('motos')"
+                    class="min-h-[62px] rounded-2xl bg-orange-500 text-atelier-950 font-black text-xs sm:text-sm flex flex-col items-center justify-center gap-1 shadow-lg transition">
+                    <i class="fa-solid fa-motorcycle text-xl"></i>
+                    <span>Motos / Crédits</span>
+                </button>
+                <button type="button" id="nav-new" onclick="switchTab('new')"
+                    class="min-h-[62px] rounded-2xl bg-atelier-800 text-slate-300 font-black text-xs sm:text-sm flex flex-col items-center justify-center gap-1 transition">
+                    <i class="fa-solid fa-microphone-lines text-xl text-orange-400"></i>
+                    <span>Nouvelle Moto</span>
+                </button>
+                <button type="button" id="nav-bilan" onclick="switchTab('bilan')"
+                    class="min-h-[62px] rounded-2xl bg-atelier-800 text-slate-300 font-black text-xs sm:text-sm flex flex-col items-center justify-center gap-1 transition">
+                    <i class="fa-solid fa-chart-pie text-xl text-emerald-400"></i>
+                    <span>Mon Bilan</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODALE FICHE MOTO / CLIENT (LECTURE VOCALE, ENCAISSEMENT, WHATSAPP)   -->
+    <!-- ===================================================================== -->
+    <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-atelier-900 w-full max-w-xl max-h-[94vh] rounded-t-3xl sm:rounded-3xl border-2 border-atelier-700 flex flex-col overflow-hidden shadow-2xl">
+
+            <!-- En-tête Modale -->
+            <div class="px-5 py-4 bg-atelier-800 border-b-2 border-atelier-700 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <span id="modal-badge" class="px-3 py-1 rounded-full text-xs font-black uppercase bg-red-600 text-white">À PAYER / À RÉCUPÉRER</span>
+                    <h2 id="modal-client-title" class="font-display font-bold text-2xl text-white mt-1.5 truncate">Nom Client</h2>
+                    <p id="modal-moto-subtitle" class="text-sm font-bold text-orange-400 truncate">Moto • Date</p>
+                </div>
+                <button type="button" onclick="closeDetailModal()"
+                    class="w-12 h-12 rounded-2xl bg-atelier-700 hover:bg-red-600 text-white flex items-center justify-center text-xl shrink-0 transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Contenu Modale -->
+            <div class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
+
+                <!-- Bouton Lire la Facture au Client -->
+                <button id="btn-speak-invoice" type="button" onclick="speakSelectedInvoice()"
+                    class="w-full min-h-[68px] px-4 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-black text-lg shadow-xl shadow-blue-600/30 flex items-center justify-center gap-3 active:scale-95 transition">
+                    <i class="fa-solid fa-volume-high text-2xl"></i>
+                    <span>🔊 Lire la facture au client</span>
+                </button>
+
+                <!-- Liste des pièces remplacées -->
+                <div class="bg-atelier-800 border border-atelier-700 rounded-2xl p-4 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-black uppercase text-slate-400">Pièces remplacées & prix</span>
+                        <button type="button" onclick="toggleExtraPartForm()" class="text-xs font-black text-orange-400 uppercase py-1 px-2.5 rounded-lg bg-orange-500/15">
+                            + Ajouter pièce
+                        </button>
+                    </div>
+
+                    <div id="extra-part-form" class="hidden p-3 rounded-xl bg-atelier-950 border border-orange-500/40 space-y-2">
+                        <input type="text" id="extra-part-name" placeholder="Nom de la pièce" class="w-full min-h-[48px] px-3 rounded-xl bg-atelier-800 text-white font-bold text-sm">
+                        <div class="flex gap-2">
+                            <input type="number" id="extra-part-price" placeholder="Prix FCFA" inputmode="numeric" class="flex-1 min-w-0 min-h-[48px] px-3 rounded-xl bg-atelier-800 text-orange-400 font-extrabold text-sm">
+                            <button type="button" onclick="saveExtraPart()" class="px-4 min-h-[48px] rounded-xl bg-orange-500 text-atelier-950 font-black text-sm shrink-0">Ajouter</button>
+                        </div>
+                    </div>
+
+                    <div id="modal-parts-list" class="divide-y divide-atelier-700"></div>
+                </div>
+
+                <!-- Galerie photos de la fiche moto + ajout rapide -->
+                <div class="bg-atelier-800 border border-atelier-700 rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-black uppercase text-orange-400 flex items-center gap-1.5">
+                            <i class="fa-solid fa-camera"></i> Photos de la moto & pièces
+                        </span>
+                        <span id="modal-photos-count" class="text-xs font-bold text-slate-400">0 photo(s)</span>
+                    </div>
+
+                    <input type="file" id="modal-camera-input" accept="image/*" capture="environment" class="hidden" onchange="handleModalPhotoSelected(event)">
+                    <input type="file" id="modal-gallery-input" accept="image/*" multiple class="hidden" onchange="handleModalPhotoSelected(event)">
+
+                    <!-- Sélecteur de tag pour ajouter une photo à la fiche existante -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="modal-tag-arrivee" onclick="setPhotoTag('arrivee', 'modal')"
+                            class="min-h-[42px] px-2.5 rounded-xl bg-orange-500 text-atelier-950 font-black text-xs flex items-center justify-center gap-1.5 transition">
+                            <i class="fa-solid fa-motorcycle"></i>
+                            <span>Moto à l'arrivée</span>
+                        </button>
+                        <button type="button" id="modal-tag-pieces" onclick="setPhotoTag('pieces', 'modal')"
+                            class="min-h-[42px] px-2.5 rounded-xl bg-atelier-950 border border-atelier-700 text-slate-300 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                            <i class="fa-solid fa-gears"></i>
+                            <span>Pièces remplacées</span>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="triggerPhotoCapture('camera', 'modal')"
+                            class="min-h-[50px] px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 active:scale-95 transition">
+                            <i class="fa-solid fa-camera text-base"></i>
+                            <span>Ajouter photo</span>
+                        </button>
+                        <button type="button" onclick="triggerPhotoCapture('gallery', 'modal')"
+                            class="min-h-[50px] px-3 rounded-xl bg-atelier-700 hover:bg-atelier-600 text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 active:scale-95 transition">
+                            <i class="fa-solid fa-images text-base text-orange-400"></i>
+                            <span>Depuis galerie</span>
+                        </button>
+                    </div>
+
+                    <div id="modal-photos-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-1"></div>
+                </div>
+
+                <!-- Totaux -->
+                <div class="bg-atelier-950 border-2 border-atelier-700 rounded-2xl p-4 space-y-2">
+                    <div class="flex justify-between text-base font-bold text-slate-300">
+                        <span>Total Facture :</span>
+                        <span id="modal-total-amount">0 FCFA</span>
+                    </div>
+                    <div class="flex justify-between text-base font-bold text-emerald-400">
+                        <span>Déjà Payé / Avance :</span>
+                        <span id="modal-paid-amount">0 FCFA</span>
+                    </div>
+                    <div class="pt-2 border-t border-atelier-700 flex justify-between items-center">
+                        <span class="font-black text-base uppercase text-white">Reste à payer :</span>
+                        <span id="modal-remaining-amount" class="font-display font-bold text-3xl text-red-500">0 FCFA</span>
+                    </div>
+                </div>
+
+                <!-- Encaissement / Récupération -->
+                <div id="modal-settle-section" class="bg-emerald-950/50 border-2 border-emerald-600/50 rounded-2xl p-4 space-y-3">
+                    <div class="font-black text-sm uppercase text-emerald-400">
+                        💰 Encaisser / Récupération de la moto
+                    </div>
+                    <button type="button" onclick="markMotoFullyPaidAndPickedUp()"
+                        class="w-full min-h-[62px] px-4 rounded-2xl bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 text-white font-black text-base sm:text-lg uppercase shadow-lg flex items-center justify-center gap-2 active:scale-95 transition">
+                        <i class="fa-solid fa-check-double text-xl"></i>
+                        <span>Tout encaisser & Marquer récupérée</span>
+                    </button>
+
+                    <div class="flex gap-2 pt-1">
+                        <input type="number" id="modal-partial-input" placeholder="Ou montant avance FCFA" inputmode="numeric"
+                            class="flex-1 min-w-0 min-h-[54px] px-3.5 rounded-xl bg-atelier-950 border border-emerald-500/40 text-white font-extrabold text-base">
+                        <button type="button" onclick="addPartialPayment()"
+                            class="px-4 min-h-[54px] rounded-xl bg-emerald-600/30 border border-emerald-500 text-emerald-300 font-black text-sm shrink-0">
+                            Valider Avance
+                        </button>
+                    </div>
+                </div>
+
+                <!-- WhatsApp & Suppression -->
+                <div class="space-y-2.5 pt-1">
+                    <button type="button" onclick="sendWhatsAppReceipt()"
+                        class="w-full min-h-[60px] px-4 rounded-2xl bg-[#25D366] hover:bg-[#20bd5a] text-atelier-950 font-black text-base sm:text-lg flex items-center justify-center gap-2.5 shadow-lg active:scale-95 transition">
+                        <i class="fa-brands fa-whatsapp text-2xl"></i>
+                        <span>📲 Envoyer reçu WhatsApp</span>
+                    </button>
+
+                    <button id="btn-delete-fiche" type="button" onclick="handleDeleteFiche()"
+                        class="w-full min-h-[50px] px-4 rounded-2xl bg-red-600/15 border border-red-600/40 text-red-400 font-bold text-sm flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-trash-can"></i>
+                        <span>Supprimer cette fiche</span>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODALE AIDE : HÉBERGEMENT WEB, ÉCRAN D'ACCUEIL (PWA) & PLAY STORE   -->
+    <!-- ===================================================================== -->
+    <div id="help-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-atelier-900 w-full max-w-xl max-h-[92vh] rounded-t-3xl sm:rounded-3xl border-2 border-atelier-700 flex flex-col overflow-hidden shadow-2xl">
+
+            <div class="px-5 py-4 bg-atelier-800 border-b-2 border-atelier-700 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-circle-question text-2xl text-orange-400"></i>
+                    <h2 class="font-display font-bold text-xl text-white">Guide : Récupérer & Installer</h2>
+                </div>
+                <button type="button" onclick="closeHelpModal()"
+                    class="w-11 h-11 rounded-2xl bg-atelier-700 hover:bg-red-600 text-white flex items-center justify-center text-lg shrink-0">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-4 sm:p-5 overflow-y-auto space-y-4 text-sm text-slate-200 leading-relaxed">
+
+                <!-- 1. En cas de perte du téléphone -->
+                <div class="bg-atelier-800 border border-orange-500/40 rounded-2xl p-4 space-y-2">
+                    <div class="font-black text-orange-400 uppercase text-xs tracking-wider">
+                        1. Que faire si vous perdez votre téléphone ?
+                    </div>
+                    <p>
+                        L'application est liée à votre <strong>numéro de téléphone</strong> et votre <strong>code PIN à 4 chiffres</strong>.
+                        Notez votre lien web, votre numéro et votre code sur un papier ou sur un autre appareil.
+                        Sur un nouveau téléphone, ouvrez le lien et reconnectez-vous avec votre numéro et votre code pour retrouver vos factures et crédits.
+                    </p>
+                </div>
+
+                <!-- 2. Héberger l'application en ligne -->
+                <div class="bg-atelier-800 border border-atelier-700 rounded-2xl p-4 space-y-2">
+                    <div class="font-black text-blue-400 uppercase text-xs tracking-wider">
+                        2. Mettre l'application en ligne (Hébergement Web)
+                    </div>
+                    <p>
+                        Pour ouvrir l'application depuis n'importe quel téléphone, placez ce fichier HTML sur un hébergement web gratuit (ex. GitHub Pages, Netlify ou Vercel) afin d'obtenir une adresse URL fixe (<code>https://...</code>).
+                        Si la base Firebase n'est pas encore branchée sur votre hébergement, l'application bascule automatiquement en <strong>mode local de secours</strong> sur l'appareil pour ne jamais bloquer votre travail.
+                    </p>
+                </div>
+
+                <!-- 3. Ajouter à l'écran d'accueil Android (PWA) -->
+                <div class="bg-atelier-800 border border-atelier-700 rounded-2xl p-4 space-y-2">
+                    <div class="font-black text-emerald-400 uppercase text-xs tracking-wider">
+                        3. Installer sur l'écran d'accueil Android (PWA)
+                    </div>
+                    <p>
+                        Ouvrez le lien de l'application dans <strong>Google Chrome</strong> sur Android, appuyez sur le bouton <strong>Installer</strong> en haut (ou sur les <strong>3 points ⋮</strong> puis <strong>« Installer l'application »</strong> / <strong>« Ajouter à l'écran d'accueil »</strong>). L'icône <strong>Atelier Coach Alexis 777</strong> apparaîtra avec vos autres applications.
+                    </p>
+                </div>
+
+                <!-- 4. Préparer pour le Google Play Store -->
+                <div class="bg-atelier-800 border border-atelier-700 rounded-2xl p-4 space-y-2">
+                    <div class="font-black text-purple-400 uppercase text-xs tracking-wider">
+                        4. Préparer pour le Google Play Store
+                    </div>
+                    <p>
+                        Une fois l'application publiée sur une URL HTTPS sécurisée, vous pouvez l'empaqueter en application Android (par exemple via <strong>PWABuilder</strong> ou <strong>Android Studio / Trusted Web Activity</strong>) et la publier sur la console <strong>Google Play Store</strong> avec un compte développeur Google Play.
+                    </p>
+                </div>
+
+                <!-- 5. Conseil Photos & Espace de Stockage -->
+                <div class="bg-atelier-800 border border-amber-500/40 rounded-2xl p-4 space-y-2">
+                    <div class="font-black text-amber-400 uppercase text-xs tracking-wider">
+                        5. Photos : Compression auto & Espace de stockage
+                    </div>
+                    <p>
+                        Chaque photo prise ou choisie est <strong>compressée automatiquement</strong> (largeur max ~800 px, qualité JPEG ~72 %) pour s'enregistrer vite et garder l'application légère.
+                        Toutefois, si vous gardez beaucoup de photos en stockage local ou en synchronisation cloud, cela peut prendre plus d'espace : gardez surtout les photos utiles (état de la moto à l'arrivée et pièces remplacées).
+                    </p>
+                </div>
+
+                <button type="button" onclick="closeHelpModal()"
+                    class="w-full min-h-[54px] rounded-2xl bg-orange-500 text-atelier-950 font-black uppercase">
+                    Compris, fermer l'aide
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODALE PLEIN ÉCRAN (LIGHTBOX) POUR AGRANDIR UNE PHOTO                -->
+    <!-- ===================================================================== -->
+    <div id="photo-lightbox-modal" onclick="closePhotoLightbox()" class="hidden fixed inset-0 z-[60] bg-black/95 backdrop-blur-md flex flex-col items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="w-full max-w-2xl bg-atelier-900 border-2 border-atelier-700 rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
+            <div class="px-4 py-3 bg-atelier-800 border-b border-atelier-700 flex items-center justify-between gap-2">
+                <span id="lightbox-photo-caption" class="font-black text-sm sm:text-base text-orange-400 truncate">Photo</span>
+                <button type="button" onclick="closePhotoLightbox()"
+                    class="w-11 h-11 rounded-2xl bg-atelier-700 hover:bg-red-600 text-white flex items-center justify-center text-lg shrink-0">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-3 bg-black flex-1 flex items-center justify-center overflow-auto">
+                <img id="lightbox-photo-img" src="" alt="Aperçu photo" class="max-w-full max-h-[72vh] rounded-2xl object-contain">
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SCRIPT PRINCIPAL : PWA, FIREBASE CLOUD + SECOURS LOCAL, VOCAL FR-FR   -->
+    <!-- ===================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ---------------------------------------------------------------------
+        // 1. GÉNÉRATION DU MANIFESTE PWA EN MÉMOIRE (POUR FICHIER HTML UNIQUE)
+        // ---------------------------------------------------------------------
+        function setupDynamicPwaManifest() {
+            try {
+                const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0F172A"/><circle cx="96" cy="96" r="68" fill="#F97316"/><text x="96" y="114" font-size="64" font-weight="900" text-anchor="middle" fill="#070B14" font-family="Arial, sans-serif">777</text></svg>`;
+                const iconUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(iconSvg)}`;
+                const manifest = {
+                    name: "Atelier Coach Alexis 777",
+                    short_name: "Alexis 777",
+                    description: "Gestion entretiens motos, dictée vocale pièces & crédits clients",
+                    start_url: "./",
+                    display: "standalone",
+                    background_color: "#070B14",
+                    theme_color: "#F97316",
+                    orientation: "portrait",
+                    icons: [
+                        { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any" },
+                        { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any" }
+                    ]
+                };
+                const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+                const manifestUrl = URL.createObjectURL(blob);
+                const linkEl = document.getElementById("pwa-manifest-link");
+                if (linkEl) linkEl.setAttribute("href", manifestUrl);
+            } catch (err) {
+                console.warn("Manifeste PWA non généré :", err);
+            }
+        }
+        setupDynamicPwaManifest();
+
+        // Capture de l'événement d'installation PWA sur Android/Chrome
+        let deferredInstallPrompt = null;
+        window.addEventListener("beforeinstallprompt", (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const installBtn = document.getElementById("btn-install-pwa");
+            if (installBtn) {
+                installBtn.classList.remove("hidden");
+                installBtn.classList.add("flex");
+            }
+        });
+
+        window.triggerPwaInstall = async function() {
+            if (!deferredInstallPrompt) {
+                openHelpModal();
+                return;
+            }
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            const installBtn = document.getElementById("btn-install-pwa");
+            if (installBtn) {
+                installBtn.classList.add("hidden");
+                installBtn.classList.remove("flex");
+            }
+        };
+
+        // ---------------------------------------------------------------------
+        // 2. CONFIGURATION FIREBASE CLOUD + MODE SECOURS LOCAL AUTOMATIQUE
+        // ---------------------------------------------------------------------
+        const appId = typeof __app_id !== "undefined" && __app_id ? __app_id : "atelier-coach-alexis-777";
+        const rawFirebaseConfig = typeof __firebase_config !== "undefined" ? __firebase_config : null;
+
+        let firebaseConfig = null;
+        try {
+            if (rawFirebaseConfig) {
+                firebaseConfig = typeof rawFirebaseConfig === "string" ? JSON.parse(rawFirebaseConfig) : rawFirebaseConfig;
+            }
+        } catch (err) {
+            console.warn("Configuration Firebase non valide, passage en mode secours local :", err);
+            firebaseConfig = null;
+        }
+
+        let app = null;
+        let auth = null;
+        let db = null;
+        let firebaseUser = null;
+        let isCloudMode = false;
+        let unsubscribeMotos = null;
+
+        // État de l'application
+        let workshopPhoneDigits = "";
+        let workshopPhoneFormatted = "";
+        let motosList = [];
+        let listFilter = "pending"; // 'pending' | 'all'
+        let draftParts = [];
+        let draftPhotos = []; // { id, dataUrl, tag: 'arrivee' | 'pieces', label, createdAt }
+        let currentPhotoTag = "arrivee"; // 'arrivee' | 'pieces'
+        let selectedMotoId = null;
+        let deleteStepConfirmed = false;
+
+        // Clé de secours locale (uniquement en cas d'absence/échec de configuration Firebase)
+        function getFallbackStorageKey(phoneDigits) {
+            return `alexis777_fallback_motos_${phoneDigits}`;
+        }
+
+        function readFallbackMotos(phoneDigits) {
+            try {
+                const raw = localStorage.getItem(getFallbackStorageKey(phoneDigits));
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (err) {
+                console.warn("Lecture secours local impossible :", err);
+                return [];
+            }
+        }
+
+        function writeFallbackMotos(phoneDigits, items) {
+            try {
+                localStorage.setItem(getFallbackStorageKey(phoneDigits), JSON.stringify(items));
+            } catch (err) {
+                console.warn("Écriture secours local impossible :", err);
+            }
+        }
+
+        // Initialisation Firebase sécurisée
+        async function initFirebase() {
+            if (!firebaseConfig || !firebaseConfig.apiKey) {
+                isCloudMode = false;
+                return;
+            }
+            try {
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    firebaseUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    firebaseUser = cred.user;
+                }
+
+                isCloudMode = Boolean(firebaseUser && db);
+            } catch (err) {
+                console.warn("Firebase indisponible, mode secours local activé :", err);
+                isCloudMode = false;
+            }
+        }
+
+        function formatPhoneNumber(digits) {
+            const clean = (digits || "").replace(/\D/g, "");
+            if (clean.length === 10) {
+                return clean.replace(/(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})/, "$1 $2 $3 $4 $5");
+            }
+            return clean;
+        }
+
+        function updateSyncBadgeUI() {
+            const dot = document.getElementById("cloud-dot");
+            const label = document.getElementById("header-saved-phone");
+            const bilanPhone = document.getElementById("bilan-cloud-phone");
+
+            if (isCloudMode) {
+                if (dot) dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0";
+                if (label) label.textContent = `Cloud : ${workshopPhoneFormatted}`;
+            } else {
+                if (dot) dot.className = "w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0";
+                if (label) label.textContent = `Local : ${workshopPhoneFormatted}`;
+            }
+            if (bilanPhone) {
+                bilanPhone.textContent = `Compte actif : ${workshopPhoneFormatted}`;
+            }
+        }
+
+        // Connexion avec numéro de téléphone + code PIN à 4 chiffres
+        window.handlePhoneLogin = async function() {
+            const phoneInput = document.getElementById("login-phone-input");
+            const pinInput = document.getElementById("login-pin-input");
+
+            const rawPhone = phoneInput ? phoneInput.value : "";
+            const digits = rawPhone.replace(/\D/g, "");
+            const pin = (pinInput ? pinInput.value : "").replace(/\D/g, "");
+
+            if (digits.length < 8) {
+                showToast("Entrez un numéro de téléphone valide (au moins 8 chiffres).", "error");
+                speakText("Veuillez entrer un numéro de téléphone valide.");
+                return;
+            }
+
+            if (pin.length !== 4) {
+                showToast("Entrez votre code PIN secret à 4 chiffres.", "error");
+                speakText("Veuillez entrer un code secret à 4 chiffres.");
+                return;
+            }
+
+            const btn = document.getElementById("btn-login-submit");
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-2xl"></i> <span>OUVERTURE EN COURS...</span>`;
+            }
+
+            try {
+                // Vérification simple d'un code PIN associé au numéro si déjà enregistré en secours local
+                const pinStorageKey = `alexis777_pin_${digits}`;
+                let savedPin = null;
+                try {
+                    savedPin = localStorage.getItem(pinStorageKey);
+                } catch (e) {
+                    savedPin = null;
+                }
+
+                if (savedPin && savedPin !== pin) {
+                    showToast("Code PIN incorrect pour ce numéro. Réessayez.", "error");
+                    speakText("Code secret incorrect pour ce numéro.");
+                    return;
+                }
+
+                try {
+                    localStorage.setItem(pinStorageKey, pin);
+                    sessionStorage.setItem("alexis777_phone", digits);
+                } catch (e) {
+                    console.warn("Stockage de session limité :", e);
+                }
+
+                await connectToWorkshop(digits, true);
+            } catch (err) {
+                console.error("Erreur connexion atelier :", err);
+                showToast("Impossible d'ouvrir l'atelier pour le moment.", "error");
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = `<i class="fa-solid fa-right-to-bracket text-2xl"></i> <span>ACCÉDER À MON ATELIER</span>`;
+                }
+            }
+        };
+
+        async function connectToWorkshop(phoneDigits, showWelcome = true) {
+            workshopPhoneDigits = phoneDigits.replace(/\D/g, "");
+            workshopPhoneFormatted = formatPhoneNumber(workshopPhoneDigits);
+
+            if (unsubscribeMotos) {
+                try { unsubscribeMotos(); } catch (e) {}
+                unsubscribeMotos = null;
+            }
+
+            // Charger d'abord les données locales de secours pour un affichage instantané
+            motosList = readFallbackMotos(workshopPhoneDigits);
+            motosList.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+
+            document.getElementById("auth-screen").classList.add("hidden");
+            document.getElementById("app-shell").classList.remove("hidden");
+            updateSyncBadgeUI();
+            refreshAllViews();
+
+            // S'abonner en temps réel à Firestore si disponible
+            if (isCloudMode && db && firebaseUser) {
+                try {
+                    const colName = `motos_${workshopPhoneDigits}`;
+                    const motosColRef = collection(db, "artifacts", appId, "public", "data", colName);
+                    unsubscribeMotos = onSnapshot(motosColRef, (snapshot) => {
+                        const cloudItems = [];
+                        snapshot.forEach((docSnap) => {
+                            cloudItems.push({ id: docSnap.id, ...docSnap.data() });
+                        });
+                        cloudItems.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+                        motosList = cloudItems;
+                        writeFallbackMotos(workshopPhoneDigits, cloudItems);
+                        refreshAllViews();
+                    }, (err) => {
+                        console.warn("Écoute cloud interrompue, maintien secours local :", err);
+                    });
+                } catch (err) {
+                    console.warn("Abonnement cloud impossible :", err);
+                }
+            }
+
+            if (showWelcome) {
+                showToast(`Bienvenue sur Atelier Coach Alexis 777 (${workshopPhoneFormatted})`, "success");
+            }
+        }
+
+        window.logoutWorkshop = function() {
+            if (unsubscribeMotos) {
+                try { unsubscribeMotos(); } catch (e) {}
+                unsubscribeMotos = null;
+            }
+            workshopPhoneDigits = "";
+            workshopPhoneFormatted = "";
+            try { sessionStorage.removeItem("alexis777_phone"); } catch (e) {}
+            document.getElementById("app-shell").classList.add("hidden");
+            document.getElementById("auth-screen").classList.remove("hidden");
+        };
+
+        // Helpers financiers & affichage
+        function formatFCFA(amount) {
+            const num = Math.max(0, Math.round(Number(amount || 0)));
+            return `${num.toLocaleString("fr-FR")} FCFA`;
+        }
+
+        function formatDateSimple(isoStr) {
+            if (!isoStr) return "";
+            const d = new Date(isoStr);
+            if (isNaN(d.getTime())) return "";
+            return d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" });
+        }
+
+        function calcMotoFinances(moto) {
+            const total = (moto.parts || []).reduce((sum, p) => sum + (Number(p.price) || 0), 0);
+            const paid = Math.min(total, Math.max(0, Number(moto.paidAmount || 0)));
+            const remaining = Math.max(0, total - paid);
+            const isSettled = Boolean(moto.pickedUp) || remaining === 0;
+            return { total, paid, remaining, isSettled };
+        }
+
+        window.switchTab = function(tabName) {
+            const tabs = ["motos", "new", "bilan"];
+            tabs.forEach(t => {
+                const sec = document.getElementById(`tab-${t}`);
+                const nav = document.getElementById(`nav-${t}`);
+                if (sec) {
+                    if (t === tabName) sec.classList.remove("hidden");
+                    else sec.classList.add("hidden");
+                }
+                if (nav) {
+                    if (t === tabName) {
+                        nav.className = "min-h-[62px] rounded-2xl bg-orange-500 text-atelier-950 font-black text-xs sm:text-sm flex flex-col items-center justify-center gap-1 shadow-lg transition";
+                    } else {
+                        nav.className = "min-h-[62px] rounded-2xl bg-atelier-800 text-slate-300 font-black text-xs sm:text-sm flex flex-col items-center justify-center gap-1 transition";
+                    }
+                }
+            });
+            if (tabName === "bilan") updateBilanStats();
+        };
+
+        window.setListFilter = function(mode) {
+            listFilter = mode === "all" ? "all" : "pending";
+            const btnPending = document.getElementById("filter-pending");
+            const btnAll = document.getElementById("filter-all");
+            if (btnPending && btnAll) {
+                if (listFilter === "pending") {
+                    btnPending.className = "min-h-[54px] px-3 rounded-2xl bg-red-600 text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition";
+                    btnAll.className = "min-h-[54px] px-3 rounded-2xl bg-atelier-800 border border-atelier-700 text-slate-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition";
+                } else {
+                    btnAll.className = "min-h-[54px] px-3 rounded-2xl bg-orange-500 text-atelier-950 font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition";
+                    btnPending.className = "min-h-[54px] px-3 rounded-2xl bg-atelier-800 border border-atelier-700 text-slate-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition";
+                }
+            }
+            renderMotosList();
+        };
+
+        window.clearSearch = function() {
+            const inp = document.getElementById("search-input");
+            if (inp) inp.value = "";
+            renderMotosList();
+        };
+
+        function refreshAllViews() {
+            const pendingCount = motosList.filter(m => !calcMotoFinances(m).isSettled).length;
+            const allCount = motosList.length;
+            const bPending = document.getElementById("badge-pending-count");
+            const bAll = document.getElementById("badge-all-count");
+            if (bPending) bPending.textContent = String(pendingCount);
+            if (bAll) bAll.textContent = String(allCount);
+            renderMotosList();
+            updateBilanStats();
+            if (selectedMotoId) {
+                const current = motosList.find(m => m.id === selectedMotoId);
+                if (current) renderModalContent(current);
+            }
+        }
+
+        window.renderMotosList = function() {
+            const container = document.getElementById("motos-list-container");
+            const searchInp = document.getElementById("search-input");
+            const clearBtn = document.getElementById("btn-clear-search");
+            if (!container) return;
+
+            const query = (searchInp ? searchInp.value : "").trim().toLowerCase();
+            if (clearBtn) {
+                if (query) clearBtn.classList.remove("hidden");
+                else clearBtn.classList.add("hidden");
+            }
+
+            const filtered = motosList.filter(m => {
+                const fin = calcMotoFinances(m);
+                if (listFilter === "pending" && fin.isSettled) return false;
+                if (!query) return true;
+                const inClient = (m.clientName || "").toLowerCase().includes(query);
+                const inMoto = (m.motoModel || "").toLowerCase().includes(query);
+                const inParts = (m.parts || []).some(p => (p.name || "").toLowerCase().includes(query));
+                return inClient || inMoto || inParts;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 px-4 bg-atelier-800/70 border border-atelier-700 rounded-3xl space-y-2">
+                        <i class="fa-solid fa-motorcycle text-4xl text-slate-500"></i>
+                        <p class="font-extrabold text-base text-slate-200">Aucune moto dans cette liste</p>
+                        <p class="text-xs text-slate-400">Appuyez sur « Nouvelle Moto » en bas pour enregistrer un entretien ou un crédit.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            return container.innerHTML = filtered.map(moto => {
+                const fin = calcMotoFinances(moto);
+                const partsSummary = (moto.parts || []).map(p => `${p.name} (${Number(p.price || 0).toLocaleString("fr-FR")} F)`).join(" • ");
+                const photos = Array.isArray(moto.photos) ? moto.photos : [];
+
+                const badgeHTML = fin.isSettled
+                    ? `<span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-black uppercase">✅ Payé / Récupérée</span>`
+                    : `<span class="px-3 py-1 rounded-full bg-red-600 text-white text-xs font-black uppercase">⏳ À payer / À récupérer</span>`;
+
+                const cardBorder = fin.isSettled
+                    ? "border-emerald-600/40"
+                    : "border-l-8 border-l-red-600 border-atelier-700";
+
+                // Miniatures cliquables directement sur la carte moto
+                const photoThumbsHTML = photos.length > 0
+                    ? `<div onclick="event.stopPropagation()" class="flex items-center gap-2 overflow-x-auto pb-1">
+                        ${photos.map((ph, idx) => `
+                            <button type="button" onclick="openPhotoLightbox('${moto.id}', ${idx})"
+                                class="relative w-16 h-16 rounded-2xl overflow-hidden border-2 border-atelier-700 hover:border-orange-500 shrink-0 bg-atelier-950">
+                                <img src="${ph.dataUrl}" alt="${ph.label || "Photo"}" class="w-full h-full object-cover">
+                                <span class="absolute inset-x-0 bottom-0 bg-black/75 text-[9px] font-black text-orange-300 text-center truncate px-0.5">
+                                    ${ph.tag === "pieces" ? "Pièces" : "Arrivée"}
+                                </span>
+                            </button>
+                        `).join("")}
+                       </div>`
+                    : "";
+
+                return `
+                    <div onclick="openDetailModal('${moto.id}')" class="bg-atelier-800 border-2 ${cardBorder} rounded-3xl p-4 shadow-lg active:scale-[0.98] transition cursor-pointer space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                ${badgeHTML}
+                                <h3 class="font-display font-bold text-2xl text-white mt-2 truncate">${moto.clientName}</h3>
+                                <div class="text-sm font-extrabold text-orange-400 flex items-center gap-2 mt-0.5 truncate">
+                                    <i class="fa-solid fa-motorcycle shrink-0"></i>
+                                    <span class="truncate">${moto.motoModel}</span>
+                                    <span class="text-slate-500">•</span>
+                                    <span class="text-slate-400 font-semibold shrink-0">${formatDateSimple(moto.createdAt)}</span>
+                                </div>
+                            </div>
+                            <div class="text-right shrink-0 bg-atelier-950 px-3.5 py-2.5 rounded-2xl border border-atelier-700">
+                                <div class="text-[11px] font-black uppercase text-slate-400">${fin.isSettled ? "Total Payé" : "Reste à payer"}</div>
+                                <div class="font-display font-bold text-lg sm:text-2xl ${fin.isSettled ? "text-emerald-400" : "text-red-500"}">
+                                    ${formatFCFA(fin.isSettled ? fin.total : fin.remaining)}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-xs sm:text-sm font-semibold text-slate-300 bg-atelier-950/70 px-3.5 py-2.5 rounded-2xl truncate">
+                            <i class="fa-solid fa-wrench text-orange-400 mr-1.5"></i>${partsSummary || "Entretien moto"}
+                        </div>
+
+                        ${photoThumbsHTML}
+
+                        <div class="flex items-center justify-between pt-1 gap-2">
+                            <span class="text-xs font-bold text-slate-400 truncate">
+                                Total : <strong class="text-white">${formatFCFA(fin.total)}</strong>
+                                ${photos.length > 0 ? `<span class="ml-2 text-orange-400"><i class="fa-solid fa-camera"></i> ${photos.length}</span>` : ""}
+                            </span>
+                            <span class="px-3.5 py-2 rounded-xl bg-blue-600 text-white font-black text-xs uppercase flex items-center gap-1.5 shrink-0">
+                                <i class="fa-solid fa-volume-high"></i> Ouvrir & Lire
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        };
+
+        // ---------------------------------------------------------------------
+        // 4B. COMPRESSION & GESTION DES PHOTOS (NOUVELLE MOTO + FICHE EXISTANTE)
+        // ---------------------------------------------------------------------
+        function getTagLabel(tag) {
+            return tag === "pieces" ? "Pièces remplacées" : "Moto à l'arrivée";
+        }
+
+        window.setPhotoTag = function(tag, context) {
+            currentPhotoTag = tag === "pieces" ? "pieces" : "arrivee";
+            const activeClass = "min-h-[48px] px-3 rounded-2xl bg-orange-500 text-atelier-950 font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow transition";
+            const idleClass = "min-h-[48px] px-3 rounded-2xl bg-atelier-950 border border-atelier-700 text-slate-300 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition";
+
+            const dArr = document.getElementById("tag-btn-arrivee");
+            const dPie = document.getElementById("tag-btn-pieces");
+            if (dArr && dPie) {
+                dArr.className = currentPhotoTag === "arrivee" ? activeClass : idleClass;
+                dPie.className = currentPhotoTag === "pieces" ? activeClass : idleClass;
+            }
+
+            const mActive = "min-h-[42px] px-2.5 rounded-xl bg-orange-500 text-atelier-950 font-black text-xs flex items-center justify-center gap-1.5 transition";
+            const mIdle = "min-h-[42px] px-2.5 rounded-xl bg-atelier-950 border border-atelier-700 text-slate-300 font-bold text-xs flex items-center justify-center gap-1.5 transition";
+            const mArr = document.getElementById("modal-tag-arrivee");
+            const mPie = document.getElementById("modal-tag-pieces");
+            if (mArr && mPie) {
+                mArr.className = currentPhotoTag === "arrivee" ? mActive : mIdle;
+                mPie.className = currentPhotoTag === "pieces" ? mActive : mIdle;
+            }
+
+            if (context) {
+                showToast(`Étiquette photo : ${getTagLabel(currentPhotoTag)}`, "info");
+            }
+        };
+
+        window.triggerPhotoCapture = function(source, target) {
+            const inputId = target === "modal"
+                ? (source === "camera" ? "modal-camera-input" : "modal-gallery-input")
+                : (source === "camera" ? "draft-camera-input" : "draft-gallery-input");
+            const inputEl = document.getElementById(inputId);
+            if (inputEl) {
+                inputEl.value = "";
+                inputEl.click();
+            }
+        };
+
+        // Compression automatique sur canvas (largeur max ~800px, qualité JPEG ~0.72)
+        function compressImageFile(file, maxWidth = 800, quality = 0.72) {
+            return new Promise((resolve, reject) => {
+                if (!file || !file.type.startsWith("image/")) {
+                    reject(new Error("Fichier image invalide"));
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error("Lecture image impossible"));
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error("Chargement image impossible"));
+                    img.onload = () => {
+                        let targetW = img.width;
+                        let targetH = img.height;
+                        if (targetW > maxWidth) {
+                            targetH = Math.round((targetH * maxWidth) / targetW);
+                            targetW = maxWidth;
+                        }
+                        const canvas = document.createElement("canvas");
+                        canvas.width = Math.max(1, targetW);
+                        canvas.height = Math.max(1, targetH);
+                        const ctx = canvas.getContext("2d");
+                        if (!ctx) {
+                            reject(new Error("Canvas indisponible"));
+                            return;
+                        }
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        const compressedDataUrl = canvas.toDataURL("image/jpeg", quality);
+                        resolve(compressedDataUrl);
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        window.handleDraftPhotoSelected = async function(event) {
+            const files = Array.from(event.target.files || []);
+            if (files.length === 0) return;
+
+            let addedCount = 0;
+            for (const file of files) {
+                try {
+                    const dataUrl = await compressImageFile(file, 800, 0.72);
+                    draftPhotos.push({
+                        id: "ph_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+                        dataUrl,
+                        tag: currentPhotoTag,
+                        label: getTagLabel(currentPhotoTag),
+                        createdAt: new Date().toISOString()
+                    });
+                    addedCount++;
+                } catch (err) {
+                    console.warn("Erreur traitement photo brouillon :", err);
+                    showToast("Impossible de charger une photo.", "error");
+                }
+            }
+            renderDraftPhotos();
+            if (addedCount > 0) {
+                showToast(`${addedCount} photo(s) ajoutée(s) (${getTagLabel(currentPhotoTag)}).`, "success");
+            }
+        };
+
+        window.removeDraftPhoto = function(idx) {
+            draftPhotos.splice(idx, 1);
+            renderDraftPhotos();
+        };
+
+        function renderDraftPhotos() {
+            const container = document.getElementById("draft-photos-container");
+            const counter = document.getElementById("draft-photos-count");
+            if (counter) counter.textContent = `${draftPhotos.length} photo(s)`;
+
+            if (!container) return;
+            if (draftPhotos.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-2 sm:col-span-3 text-center py-4 text-sm text-slate-400 font-medium bg-atelier-950/60 rounded-2xl">
+                        Aucune photo ajoutée (optionnel : état moto ou pièces changées)
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = draftPhotos.map((ph, idx) => `
+                <div class="relative rounded-2xl overflow-hidden border-2 border-atelier-700 bg-atelier-950 aspect-square group">
+                    <img src="${ph.dataUrl}" alt="${ph.label || "Photo"}" onclick="openDraftPhotoLightbox(${idx})" class="w-full h-full object-cover cursor-pointer">
+                    <div class="absolute inset-x-0 bottom-0 bg-black/80 px-2 py-1 text-[10px] font-black text-orange-300 truncate">
+                        ${ph.label || getTagLabel(ph.tag)}
+                    </div>
+                    <button type="button" onclick="removeDraftPhoto(${idx})" title="Supprimer la photo"
+                        class="absolute top-1.5 right-1.5 w-8 h-8 rounded-full bg-red-600 text-white font-black text-sm flex items-center justify-center shadow-lg active:scale-90">
+                        ×
+                    </button>
+                </div>
+            `).join("");
+        }
+
+        window.handleModalPhotoSelected = async function(event) {
+            const moto = motosList.find(m => m.id === selectedMotoId);
+            if (!moto) return;
+
+            const files = Array.from(event.target.files || []);
+            if (files.length === 0) return;
+
+            const newPhotos = [];
+            for (const file of files) {
+                try {
+                    const dataUrl = await compressImageFile(file, 800, 0.72);
+                    newPhotos.push({
+                        id: "ph_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+                        dataUrl,
+                        tag: currentPhotoTag,
+                        label: getTagLabel(currentPhotoTag),
+                        createdAt: new Date().toISOString()
+                    });
+                } catch (err) {
+                    console.warn("Erreur traitement photo fiche :", err);
+                    showToast("Impossible d'ajouter une photo.", "error");
+                }
+            }
+
+            if (newPhotos.length > 0) {
+                const updatedPhotos = [...(Array.isArray(moto.photos) ? moto.photos : []), ...newPhotos];
+                await persistMotoUpdate(moto.id, { photos: updatedPhotos });
+                showToast(`${newPhotos.length} photo(s) ajoutée(s) à la fiche.`, "success");
+            }
+        };
+
+        window.removeMotoPhoto = async function(photoIndex) {
+            const moto = motosList.find(m => m.id === selectedMotoId);
+            if (!moto || !Array.isArray(moto.photos)) return;
+
+            const updatedPhotos = moto.photos.filter((_, i) => i !== photoIndex);
+            await persistMotoUpdate(moto.id, { photos: updatedPhotos });
+            showToast("Photo retirée de la fiche.", "info");
+        };
+
+        window.openDraftPhotoLightbox = function(idx) {
+            const ph = draftPhotos[idx];
+            if (!ph) return;
+            document.getElementById("lightbox-photo-caption").textContent = `${ph.label || getTagLabel(ph.tag)} (Brouillon)`;
+            document.getElementById("lightbox-photo-img").src = ph.dataUrl;
+            document.getElementById("photo-lightbox-modal").classList.remove("hidden");
+        };
+
+        window.openPhotoLightbox = function(motoId, photoIndex) {
+            const moto = motosList.find(m => m.id === motoId);
+            const ph = moto && Array.isArray(moto.photos) ? moto.photos[photoIndex] : null;
+            if (!ph) return;
+            document.getElementById("lightbox-photo-caption").textContent =
+                `${moto.clientName} • ${moto.motoModel} — ${ph.label || getTagLabel(ph.tag)}`;
+            document.getElementById("lightbox-photo-img").src = ph.dataUrl;
+            document.getElementById("photo-lightbox-modal").classList.remove("hidden");
+        };
+
+        window.closePhotoLightbox = function() {
+            document.getElementById("photo-lightbox-modal").classList.add("hidden");
+            document.getElementById("lightbox-photo-img").src = "";
+        };
+
+        // ---------------------------------------------------------------------
+        // 5. ONGLET 2 : NOUVELLE MOTO & ENREGISTREMENT (CLOUD + SECOURS LOCAL)
+        // ---------------------------------------------------------------------
+        window.pickMoto = function(model) {
+            document.getElementById("input-moto-model").value = model;
+        };
+
+        window.addManualPart = function() {
+            const nameEl = document.getElementById("input-part-name");
+            const priceEl = document.getElementById("input-part-price");
+            const name = nameEl.value.trim();
+            const price = parseInt(priceEl.value, 10);
+
+            if (!name) {
+                showToast("Entrez ou dictez le nom de la pièce.", "error");
+                return;
+            }
+            if (isNaN(price) || price <= 0) {
+                showToast("Entrez un prix valide en FCFA.", "error");
+                return;
+            }
+
+            draftParts.push({ name, price });
+            nameEl.value = "";
+            priceEl.value = "";
+            renderDraftParts();
+            updateDraftSummary();
+        };
+
+        window.removeDraftPart = function(idx) {
+            draftParts.splice(idx, 1);
+            renderDraftParts();
+            updateDraftSummary();
+        };
+
+        function renderDraftParts() {
+            const container = document.getElementById("draft-parts-container");
+            if (draftParts.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-4 text-sm text-slate-400 font-medium bg-atelier-950/60 rounded-2xl">
+                        Aucune pièce ajoutée pour l'instant
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = draftParts.map((p, i) => `
+                <div class="flex items-center justify-between p-3.5 rounded-2xl bg-atelier-950 border border-atelier-700 gap-2">
+                    <div class="font-extrabold text-base text-white truncate">${i + 1}. ${p.name}</div>
+                    <div class="flex items-center gap-2.5 shrink-0">
+                        <span class="font-black text-base text-orange-400">${formatFCFA(p.price)}</span>
+                        <button type="button" onclick="removeDraftPart(${i})" class="w-9 h-9 rounded-xl bg-red-600/20 text-red-400 flex items-center justify-center">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        window.setDraftFullPaid = function() {
+            const total = draftParts.reduce((s, p) => s + p.price, 0);
+            document.getElementById("input-advance-paid").value = total;
+            updateDraftSummary();
+        };
+
+        window.updateDraftSummary = function() {
+            const total = draftParts.reduce((s, p) => s + p.price, 0);
+            const adv = Math.max(0, parseInt(document.getElementById("input-advance-paid").value, 10) || 0);
+            const rem = Math.max(0, total - adv);
+
+            document.getElementById("draft-total-display").textContent = formatFCFA(total);
+            document.getElementById("draft-remaining-display").textContent = formatFCFA(rem);
+        };
+
+        window.saveNewMotoRecord = async function() {
+            if (!workshopPhoneDigits) {
+                showToast("Connectez-vous avec votre numéro d'abord.", "error");
+                return;
+            }
+
+            const clientName = document.getElementById("input-client-name").value.trim();
+            const clientPhone = document.getElementById("input-client-phone").value.trim();
+            const motoModel = document.getElementById("input-moto-model").value.trim() || "Moto";
+            const paidAmount = Math.max(0, parseInt(document.getElementById("input-advance-paid").value, 10) || 0);
+
+            if (!clientName) {
+                showToast("Entrez le nom du client.", "error");
+                speakText("Veuillez dire ou écrire le nom du client.");
+                return;
+            }
+            if (draftParts.length === 0) {
+                showToast("Ajoutez au moins une pièce ou réparation.", "error");
+                speakText("Veuillez ajouter au moins une pièce.");
+                return;
+            }
+
+            const total = draftParts.reduce((s, p) => s + p.price, 0);
+            const safePaid = Math.min(paidAmount, total);
+            const isSettled = safePaid >= total;
+
+            const btn = document.getElementById("btn-save-moto");
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-2xl"></i> <span>ENREGISTREMENT...</span>`;
+
+            const newRecord = {
+                clientName,
+                clientPhone,
+                motoModel,
+                parts: [...draftParts],
+                photos: [...draftPhotos],
+                paidAmount: safePaid,
+                pickedUp: isSettled,
+                createdAt: new Date().toISOString()
+            };
+
+            try {
+                if (isCloudMode && db && firebaseUser) {
+                    const colName = `motos_${workshopPhoneDigits}`;
+                    const motosColRef = collection(db, "artifacts", appId, "public", "data", colName);
+                    await addDoc(motosColRef, newRecord);
+                } else {
+                    const localItem = { id: "local_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7), ...newRecord };
+                    const updated = [localItem, ...motosList];
+                    updated.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+                    motosList = updated;
+                    writeFallbackMotos(workshopPhoneDigits, updated);
+                    refreshAllViews();
+                }
+
+                // Réinitialiser le formulaire
+                document.getElementById("input-client-name").value = "";
+                document.getElementById("input-client-phone").value = "";
+                document.getElementById("input-moto-model").value = "";
+                document.getElementById("input-advance-paid").value = "0";
+                document.getElementById("voice-feedback-box").classList.add("hidden");
+                draftParts = [];
+                draftPhotos = [];
+                renderDraftParts();
+                renderDraftPhotos();
+                updateDraftSummary();
+
+                showToast(`Enregistré pour ${clientName} !`, "success");
+                speakText(`Facture enregistrée pour ${clientName}.`);
+                switchTab("motos");
+            } catch (err) {
+                console.error("Erreur sauvegarde :", err);
+                showToast("Erreur lors de l'enregistrement.", "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-circle-check text-2xl"></i> <span>✅ ENREGISTRER LA MOTO</span>`;
+            }
+        };
+
+        // ---------------------------------------------------------------------
+        // 6. ONGLET 3 : BILAN FINANCIER
+        // ---------------------------------------------------------------------
+        function updateBilanStats() {
+            let totalCredits = 0;
+            let totalPaid = 0;
+            let pendingMotos = 0;
+
+            motosList.forEach(m => {
+                const fin = calcMotoFinances(m);
+                totalCredits += fin.remaining;
+                totalPaid += fin.paid;
+                if (!fin.isSettled) pendingMotos++;
+            });
+
+            document.getElementById("bilan-total-credits").textContent = formatFCFA(totalCredits);
+            document.getElementById("bilan-count-pending").textContent = `${pendingMotos} moto(s) en attente de paiement / récupération`;
+            document.getElementById("bilan-total-paid").textContent = formatFCFA(totalPaid);
+            document.getElementById("bilan-count-total").textContent = `${motosList.length} facture(s) enregistrée(s)`;
+        }
+
+        // Helper de mise à jour d'un dossier (Cloud Firestore ou secours local)
+        async function persistMotoUpdate(motoId, patchObj) {
+            if (isCloudMode && db && firebaseUser) {
+                const colName = `motos_${workshopPhoneDigits}`;
+                const docRef = doc(db, "artifacts", appId, "public", "data", colName, motoId);
+                await updateDoc(docRef, patchObj);
+            } else {
+                const updated = motosList.map(m => m.id === motoId ? { ...m, ...patchObj } : m);
+                motosList = updated;
+                writeFallbackMotos(workshopPhoneDigits, updated);
+                refreshAllViews();
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // 7. MODALE FICHE MOTO : LECTURE VOCALE, ENCAISSEMENT, WHATSAPP
+        // ---------------------------------------------------------------------
+        window.openDetailModal = function(motoId) {
+            selectedMotoId = motoId;
+            deleteStepConfirmed = false;
+            const moto = motosList.find(m => m.id === motoId);
+            if (!moto) return;
+            renderModalContent(moto);
+            document.getElementById("detail-modal").classList.remove("hidden");
+        };
+
+        function renderModalContent(moto) {
+            const fin = calcMotoFinances(moto);
+            const badge = document.getElementById("modal-badge");
+
+            if (fin.isSettled) {
+                badge.className = "px-3 py-1 rounded-full text-xs font-black uppercase bg-emerald-600 text-white";
+                badge.textContent = "✅ PAYÉ / MOTO RÉCUPÉRÉE";
+            } else {
+                badge.className = "px-3 py-1 rounded-full text-xs font-black uppercase bg-red-600 text-white";
+                badge.textContent = "⏳ À PAYER / À RÉCUPÉRER";
+            }
+
+            document.getElementById("modal-client-title").textContent = moto.clientName;
+            document.getElementById("modal-moto-subtitle").textContent =
+                `${moto.motoModel} • ${formatDateSimple(moto.createdAt)} ${moto.clientPhone ? "• " + moto.clientPhone : ""}`;
+
+            document.getElementById("modal-parts-list").innerHTML = (moto.parts || []).map(p => `
+                <div class="py-3 flex items-center justify-between text-base gap-2">
+                    <span class="font-bold text-white">${p.name}</span>
+                    <span class="font-black text-orange-400 shrink-0">${formatFCFA(p.price)}</span>
+                </div>
+            `).join("");
+
+            // Galerie photos de la fiche dans la modale
+            const photos = Array.isArray(moto.photos) ? moto.photos : [];
+            const modalPhotoCount = document.getElementById("modal-photos-count");
+            const modalPhotoGrid = document.getElementById("modal-photos-grid");
+            if (modalPhotoCount) modalPhotoCount.textContent = `${photos.length} photo(s)`;
+
+            if (modalPhotoGrid) {
+                if (photos.length === 0) {
+                    modalPhotoGrid.innerHTML = `
+                        <div class="col-span-2 sm:col-span-3 text-center py-3 text-xs font-medium text-slate-400 bg-atelier-950/60 rounded-xl">
+                            Aucune photo enregistrée pour cette moto.
+                        </div>
+                    `;
+                } else {
+                    modalPhotoGrid.innerHTML = photos.map((ph, idx) => `
+                        <div class="relative rounded-2xl overflow-hidden border-2 border-atelier-700 bg-atelier-950 aspect-square">
+                            <img src="${ph.dataUrl}" alt="${ph.label || "Photo"}" onclick="openPhotoLightbox('${moto.id}', ${idx})" class="w-full h-full object-cover cursor-pointer">
+                            <div class="absolute inset-x-0 bottom-0 bg-black/80 px-2 py-1 text-[10px] font-black text-orange-300 truncate">
+                                ${ph.label || getTagLabel(ph.tag)}
+                            </div>
+                            <button type="button" onclick="removeMotoPhoto(${idx})" title="Supprimer la photo"
+                                class="absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-red-600 text-white font-black text-xs flex items-center justify-center shadow">
+                                ×
+                            </button>
+                        </div>
+                    `).join("");
+                }
+            }
+
+            document.getElementById("modal-total-amount").textContent = formatFCFA(fin.total);
+            document.getElementById("modal-paid-amount").textContent = formatFCFA(fin.paid);
+            document.getElementById("modal-remaining-amount").textContent = formatFCFA(fin.remaining);
+            document.getElementById("modal-remaining-amount").className =
+                `font-display font-bold text-3xl ${fin.isSettled ? "text-emerald-400" : "text-red-500"}`;
+
+            const settleSection = document.getElementById("modal-settle-section");
+            if (fin.isSettled) {
+                settleSection.classList.add("hidden");
+            } else {
+                settleSection.classList.remove("hidden");
+                document.getElementById("modal-partial-input").value = "";
+            }
+
+            document.getElementById("extra-part-form").classList.add("hidden");
+            const delBtn = document.getElementById("btn-delete-fiche");
+            delBtn.innerHTML = `<i class="fa-solid fa-trash-can"></i> <span>Supprimer cette fiche</span>`;
+            delBtn.className = "w-full min-h-[50px] px-4 rounded-2xl bg-red-600/15 border border-red-600/40 text-red-400 font-bold text-sm flex items-center justify-center gap-2";
+        }
+
+        window.closeDetailModal = function() {
+            if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+            selectedMotoId = null;
+            document.getElementById("detail-modal").classList.add("hidden");
+        };
+
+        window.toggleExtraPartForm = function() {
+            document.getElementById("extra-part-form").classList.toggle("hidden");
+        };
+
+        window.saveExtraPart = async function() {
+            const moto = motosList.find(m => m.id === selectedMotoId);
+            if (!moto) return;
+
+            const name = document.getElementById("extra-part-name").value.trim();
+            const price = parseInt(document.getElementById("extra-part-price").value, 10);
+
+            if (!name || isNaN(price) || price <= 0) {
+                showToast("Entrez le nom de la pièce et le prix.", "error");
+                return;
+            }
+
+            const updatedParts = [...(moto.parts || []), { name, price }];
+            await persistMotoUpdate(moto.id, { parts: updatedParts, pickedUp: false });
+
+            document.getElementById("extra-part-name").value = "";
+            document.getElementById("extra-part-price").value = "";
+            showToast(`Pièce ajoutée : ${name}`, "success");
+        };
+
+        window.markMotoFullyPaidAndPickedUp = async function() {
+            const moto = motosList.find(m => m.id === selectedMotoId);
+            if (!moto) return;
+
+            const fin = calcMotoFinances(moto);
+            await persistMotoUpdate(moto.id, { paidAmount: fin.total, pickedUp: true });
+
+            showToast("Tout encaissé ! Moto marquée récupérée.", "success");
+            speakText(`Facture de ${moto.clientName} soldée. Moto marquée récupérée.`);
+        };
+
+        window.addPartialPayment = async function() {
+            const moto = motosList.find(m => m.id === selectedMotoId);
+            if (!moto) return;
+
+            const addVal = parseInt(document.getElementById("modal-partial-input").value, 10);
+            if (isNaN(addVal) || addVal <= 0) {
+                showToast("Entrez le montant de l'avance.", "error");
+                return;
+            }
+
+            const fin = calcMotoFinances(moto);
+            const newPaid = Math.min(fin.total, fin.paid + addVal);
+            const isSettled = newPaid >= fin.total;
+
+            await persistMotoUpdate(moto.id, { paidAmount: newPaid, pickedUp: isSettled });
+            showToast(`Avance de ${formatFCFA(addVal)} enregistrée !`, "success");
+            speakText(`Avance de ${addVal} francs CFA enregistrée.`);
+        };
+
+        window.handleDeleteFiche = async function() {
+            if (!deleteStepConfirmed) {
+                deleteStepConfirmed = true;
+                const btn = document.getElementById("btn-delete-fiche");
+                btn.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> <span>Appuyez encore pour confirmer</span>`;
+                btn.className = "w-full min-h-[50px] px-4 rounded-2xl bg-red-600 text-white font-black text-sm flex items-center justify-center gap-2";
+                return;
+            }
+
+            const moto = motosList.find(m => m.id === selectedMotoId);
+            if (!moto) return;
+
+            if (isCloudMode && db && firebaseUser) {
+                const colName = `motos_${workshopPhoneDigits}`;
+                await deleteDoc(doc(db, "artifacts", appId, "public", "data", colName, moto.id));
+            } else {
+                const updated = motosList.filter(m => m.id !== moto.id);
+                motosList = updated;
+                writeFallbackMotos(workshopPhoneDigits, updated);
+                refreshAllViews();
+            }
+
+            closeDetailModal();
+            showToast("Fiche supprimée.", "info");
+        };
+
+        // Envoi reçu WhatsApp vers le client ou l'atelier (07 11 40 91 29)
+        window.sendWhatsAppReceipt = function() {
+            const moto = motosList.find(m => m.id === selectedMotoId);
+            if (!moto) return;
+
+            const fin = calcMotoFinances(moto);
+            const workshopContact = workshopPhoneFormatted || "07 11 40 91 29";
+
+            let msg = `*ATELIER COACH ALEXIS 777*\n`;
+            msg += `Contact Atelier : ${workshopContact}\n`;
+            msg += `-------------------------\n`;
+            msg += `*Client :* ${moto.clientName}\n`;
+            msg += `*Engin :* ${moto.motoModel}\n\n`;
+            msg += `*Pièces remplacées :*\n`;
+
+            (moto.parts || []).forEach(p => {
+                msg += `• ${p.name} : ${formatFCFA(p.price)}\n`;
+            });
+
+            msg += `\n*TOTAL : ${formatFCFA(fin.total)}*\n`;
+            msg += `Déjà payé : ${formatFCFA(fin.paid)}\n`;
+            msg += `*RESTE À PAYER : ${formatFCFA(fin.remaining)}*\n`;
+            msg += `-------------------------\n`;
+            msg += `Merci pour votre confiance !`;
+
+            let phone = (moto.clientPhone || "").replace(/\D/g, "");
+            if (phone.length === 10 && !phone.startsWith("225")) {
+                phone = "225" + phone;
+            }
+
+            const url = phone
+                ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
+                : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+
+            window.open(url, "_blank");
+        };
+
+        // ---------------------------------------------------------------------
+        // 8. MODALE D'AIDE (HÉBERGEMENT, PWA, PLAY STORE)
+        // ---------------------------------------------------------------------
+        window.openHelpModal = function() {
+            document.getElementById("help-modal").classList.remove("hidden");
+        };
+
+        window.closeHelpModal = function() {
+            document.getElementById("help-modal").classList.add("hidden");
+        };
+
+        // ---------------------------------------------------------------------
+        // 9. SYNTHÈSE VOCALE (LIRE À VOIX HAUTE EN FRANÇAIS)
+        // ---------------------------------------------------------------------
+        function speakText(text) {
+            if (!("speechSynthesis" in window)) return;
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = "fr-FR";
+            utter.rate = 0.95;
+            window.speechSynthesis.speak(utter);
+        }
+
+        window.speakLoginHelp = function() {
+            speakText("Entrez votre numéro de téléphone et un code secret de 4 chiffres, puis appuyez sur Accéder à mon atelier. Vous pourrez ainsi retrouver vos dossiers même si vous changez de téléphone.");
+        };
+
+        window.speakCloudStatus = function() {
+            const statusText = isCloudMode ? "synchronisées dans le cloud" : "enregistrées en mode secours local";
+            speakText(`Vos données pour le numéro ${workshopPhoneFormatted} sont ${statusText}. Vous avez ${motosList.length} dossier enregistré.`);
+        };
+
+        window.speakFinancialSummary = function() {
+            let totalCredits = 0;
+            let totalPaid = 0;
+            let pendingCount = 0;
+
+            motosList.forEach(m => {
+                const fin = calcMotoFinances(m);
+                totalCredits += fin.remaining;
+                totalPaid += fin.paid;
+                if (!fin.isSettled) pendingCount++;
+            });
+
+            speakText(`Bilan de l'Atelier Coach Alexis 777. Vous avez ${pendingCount} moto en attente pour un total de ${totalCredits} francs CFA de crédits, et ${totalPaid} francs CFA déjà encaissés.`);
+        };
+
+        window.speakSelectedInvoice = function() {
+            const moto = motosList.find(m => m.id === selectedMotoId);
+            if (!moto) return;
+            const fin = calcMotoFinances(moto);
+
+            let speech = `Bonjour ${moto.clientName}. Voici la facture pour ${moto.motoModel} à l'Atelier Coach Alexis 777. `;
+            (moto.parts || []).forEach(p => {
+                speech += `${p.name} : ${p.price} francs. `;
+            });
+            speech += `Le total est de ${fin.total} francs CFA. `;
+            if (fin.paid > 0) {
+                speech += `Avance déjà payée : ${fin.paid} francs. `;
+            }
+            if (fin.remaining > 0) {
+                speech += `Il reste à payer ${fin.remaining} francs CFA.`;
+            } else {
+                speech += `Tout est payé. Merci et bonne route !`;
+            }
+            speakText(speech);
+        };
+
+        // ---------------------------------------------------------------------
+        // 10. RECONNAISSANCE VOCALE (DICTÉE EN FRANÇAIS)
+        // ---------------------------------------------------------------------
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        function startRecognition(onResultCallback, btnElement = null) {
+            if (!SpeechRecognition) {
+                showToast("La dictée vocale nécessite un navigateur compatible comme Chrome.", "error");
+                return;
+            }
+            const rec = new SpeechRecognition();
+            rec.lang = "fr-FR";
+            rec.interimResults = false;
+            rec.maxAlternatives = 1;
+
+            if (btnElement) btnElement.classList.add("mic-active");
+
+            rec.onresult = (event) => {
+                const transcript = event.results[0][0].transcript.trim();
+                onResultCallback(transcript);
+            };
+            rec.onerror = () => {
+                showToast("Micro non compris, réessayez.", "error");
+            };
+            rec.onend = () => {
+                if (btnElement) btnElement.classList.remove("mic-active");
+            };
+            rec.start();
+        }
+
+        window.dictatePhoneLogin = function() {
+            startRecognition((text) => {
+                const digits = text.replace(/\D/g, "");
+                if (digits) {
+                    document.getElementById("login-phone-input").value = formatPhoneNumber(digits);
+                }
+            });
+        };
+
+        window.startVoiceSearch = function() {
+            const btn = document.getElementById("btn-voice-search");
+            showToast("Dites le nom du client ou la moto...", "info");
+            startRecognition((text) => {
+                document.getElementById("search-input").value = text;
+                setListFilter("all");
+                renderMotosList();
+            }, btn);
+        };
+
+        window.dictateSingleField = function(fieldId, type) {
+            showToast("Parlez maintenant...", "info");
+            startRecognition((text) => {
+                const el = document.getElementById(fieldId);
+                if (type === "number") {
+                    const num = parseInt(text.replace(/\s+/g, "").match(/\d+/)?.[0] || "0", 10);
+                    el.value = num;
+                    if (fieldId === "input-advance-paid") updateDraftSummary();
+                } else if (type === "phone") {
+                    el.value = text.replace(/[^0-9+]/g, "");
+                } else {
+                    el.value = text.charAt(0).toUpperCase() + text.slice(1);
+                }
+            });
+        };
+
+        window.dictateOnePartAndPrice = function() {
+            const btn = document.getElementById("btn-dictate-part");
+            showToast("Dites la pièce et le prix (ex: Bougie 2500)", "info");
+            startRecognition((text) => {
+                const match = text.match(/(.+?)\s+(\d[\d\s]*)\s*(?:francs?|fcfa|f)?$/i);
+                if (match) {
+                    const name = match[1].trim();
+                    const price = parseInt(match[2].replace(/\s+/g, ""), 10);
+                    if (name && price > 0) {
+                        draftParts.push({
+                            name: name.charAt(0).toUpperCase() + name.slice(1),
+                            price
+                        });
+                        renderDraftParts();
+                        updateDraftSummary();
+                        showToast(`Ajouté : ${name} (${formatFCFA(price)})`, "success");
+                        return;
+                    }
+                }
+                showToast(`Non compris : "${text}". Exemple : "Huile moteur 4500"`, "error");
+            }, btn);
+        };
+
+        window.startMagicVoiceDictation = function() {
+            const btn = document.getElementById("btn-magic-dictation");
+            const fbBox = document.getElementById("voice-feedback-box");
+            const fbText = document.getElementById("voice-feedback-text");
+
+            fbBox.classList.remove("hidden");
+            fbText.textContent = "Écoute en cours... Dictez le client, la moto, les pièces et les prix.";
+
+            startRecognition((transcript) => {
+                fbText.textContent = `Entendu : "${transcript}"`;
+                parseMagicDictation(transcript);
+            }, btn);
+        };
+
+        function parseMagicDictation(rawText) {
+            const text = rawText.trim();
+
+            const advMatch = text.match(/avance\s+(?:de\s+)?(\d[\d\s]*)/i);
+            if (advMatch) {
+                const adv = parseInt(advMatch[1].replace(/\s+/g, ""), 10);
+                document.getElementById("input-advance-paid").value = adv;
+            }
+
+            const clientMatch = text.match(/(?:client|monsieur|madame|pour)\s+([a-zA-ZÀ-ÿ\s-]+?)(?=,|\s+moto|\s+tricycle|\s+[eé]lectrique|\s+apsonic|\s+sanya|\s+tvs|\s+yamaha|\s+haojue|\d|$)/i);
+            if (clientMatch && clientMatch[1].trim().length > 1) {
+                const cName = clientMatch[1].trim();
+                document.getElementById("input-client-name").value = cName.charAt(0).toUpperCase() + cName.slice(1);
+            }
+
+            const motoMatch = text.match(/(?:moto\s+)?(apsonic|sanya|tvs|yamaha|haojue|tricycle|moto\s+[eé]lectrique)(?:\s+[a-zA-Z0-9-]+)?/i);
+            if (motoMatch) {
+                const mName = motoMatch[0].replace(/^moto\s+/i, "").trim();
+                document.getElementById("input-moto-model").value = mName.charAt(0).toUpperCase() + mName.slice(1);
+            }
+
+            const cleaned = text
+                .replace(/(?:client|monsieur|madame|pour)\s+[a-zA-ZÀ-ÿ\s-]+?(?=,|\s+moto|\s+tricycle|\s+[eé]lectrique|\s+apsonic|\s+sanya|\s+tvs|\s+yamaha|\s+haojue|$)/i, "")
+                .replace(/(?:moto\s+)?(?:apsonic|sanya|tvs|yamaha|haojue|tricycle|moto\s+[eé]lectrique)(?:\s+[a-zA-Z0-9-]+)?/i, "")
+                .replace(/avance\s+(?:de\s+)?\d[\d\s]*(?:francs?|fcfa|f)?/gi, "");
+
+            const itemRegex = /([a-zA-ZÀ-ÿ'\s-]+?)\s+(\d[\d\s]{2,})\s*(?:francs?|fcfa|f)?(?=,|\s+et\s+|\s+avance|$)/gi;
+            let match;
+            let count = 0;
+
+            while ((match = itemRegex.exec(cleaned)) !== null) {
+                const label = match[1].replace(/^[,.\s]+|[,.\s]+$/g, "").replace(/^(?:et|avec|plus|remplacement)\s+/i, "").trim();
+                const price = parseInt(match[2].replace(/\s+/g, ""), 10);
+                if (label.length > 1 && price >= 100 && !/avance|total|cr[eé]dit/i.test(label)) {
+                    draftParts.push({
+                        name: label.charAt(0).toUpperCase() + label.slice(1),
+                        price
+                    });
+                    count++;
+                }
+            }
+
+            renderDraftParts();
+            updateDraftSummary();
+            if (count > 0) {
+                showToast(`${count} pièce(s) ajoutée(s) automatiquement !`, "success");
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // 11. TOAST VISUEL & DÉMARRAGE
+        // ---------------------------------------------------------------------
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toast-container");
+            const el = document.createElement("div");
+            const styles = {
+                success: "bg-emerald-600 text-white border-emerald-400",
+                error: "bg-red-600 text-white border-red-400",
+                info: "bg-atelier-800 text-white border-orange-500"
+            };
+            el.className = `pointer-events-auto px-4 py-3.5 rounded-2xl border-2 shadow-2xl font-extrabold text-sm flex items-center gap-3 transition-all ${styles[type] || styles.info}`;
+            el.innerHTML = `<i class="fa-solid fa-circle-info text-lg shrink-0"></i><span>${message}</span>`;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = "0";
+                setTimeout(() => el.remove(), 300);
+            }, 3200);
+        }
+
+        async function bootstrapApp() {
+            await initFirebase();
+            const savedPhone = sessionStorage.getItem("alexis777_phone");
+            if (savedPhone) {
+                connectToWorkshop(savedPhone, false);
+            }
+        }
+
+        bootstrapApp();
+    </script>
+</body>
+</html>

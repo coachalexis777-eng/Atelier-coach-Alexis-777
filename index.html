@@ -1,278 +1,1507 @@
 <!DOCTYPE html>
-<html lang="fr" class="dark">
+<html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#F97316">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="Alexis 777">
-    <title>Atelier Coach Alexis 777 — Motos, Voix & Crédits</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#f97316" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Alexis 777" />
+  <title>Atelier Coach Alexis 777 — Motos, Voix & Crédits</title>
+  <link id="pwa-manifest-link" rel="manifest" href="" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #070b14;
+      color: #ffffff;
+      font-family: Arial, Helvetica, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .hidden {
+      display: none !important;
+    }
+    @keyframes pulseMic {
+      0% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.75); }
+      70% { transform: scale(1.04); box-shadow: 0 0 0 12px rgba(220, 38, 38, 0); }
+      100% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+    .mic-recording {
+      animation: pulseMic 1.2s infinite;
+      background-color: #dc2626 !important;
+      color: #ffffff !important;
+      border-color: #fca5a5 !important;
+    }
+    #toast-container {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      width: 92%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast-item {
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 13px;
+      line-height: 1.35;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      border: 2px solid transparent;
+      background: #1e293b;
+      color: #ffffff;
+    }
+    .toast-success {
+      background: #15803d;
+      border-color: #4ade80;
+    }
+    .toast-error {
+      background: #b91c1c;
+      border-color: #fca5a5;
+    }
+    .toast-info {
+      background: #1e293b;
+      border-color: #f97316;
+    }
 
-    <link id="pwa-manifest-link" rel="manifest" href="">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    /* Écran connexion */
+    #auth-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: linear-gradient(180deg, #0f172a 0%, #070b14 100%);
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: #1e293b;
+      border: 2px solid #334155;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55);
+    }
+    .brand-box {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .brand-badge {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 10px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #f97316, #d97706);
+      color: #070b14;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 900;
+    }
+    .brand-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+    }
+    .brand-title span {
+      color: #f97316;
+    }
+    .brand-sub {
+      margin: 6px 0 0;
+      font-size: 12px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+    .field-group {
+      margin-bottom: 14px;
+    }
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #fb923c;
+      margin-bottom: 6px;
+    }
+    .field-label.green {
+      color: #4ade80;
+    }
+    .row-voice {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .input-box {
+      flex: 1;
+      min-width: 0;
+      min-height: 52px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: #070b14;
+      border: 2px solid #334155;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      outline: none;
+    }
+    .input-box:focus {
+      border-color: #f97316;
+    }
+    .pin-input {
+      width: 100%;
+      min-height: 52px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: #070b14;
+      border: 2px solid #334155;
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: 900;
+      text-align: center;
+      letter-spacing: 10px;
+      outline: none;
+    }
+    .pin-input:focus {
+      border-color: #f97316;
+    }
+    .btn-mic {
+      min-width: 48px;
+      min-height: 52px;
+      border-radius: 14px;
+      border: 2px solid rgba(239, 68, 68, 0.6);
+      background: rgba(220, 38, 38, 0.22);
+      color: #fca5a5;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .btn-play {
+      min-width: 48px;
+      min-height: 52px;
+      border-radius: 14px;
+      border: 2px solid #334155;
+      background: rgba(51, 65, 85, 0.45);
+      color: #94a3b8;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .btn-play.has-voice {
+      border-color: #22c55e;
+      background: rgba(22, 163, 74, 0.25);
+      color: #86efac;
+    }
+    .btn-primary-green {
+      width: 100%;
+      min-height: 58px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(90deg, #16a34a, #059669);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 900;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(22, 163, 74, 0.35);
+    }
+    .btn-primary-green:active,
+    .btn-whatsapp:active,
+    .btn-orange:active,
+    .btn-mic:active,
+    .btn-play:active {
+      transform: scale(0.98);
+    }
 
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        display: ['Chakra Petch', 'sans-serif'],
-                    },
-                    colors: {
-                        atelier: {
-                            950: '#070B14',
-                            900: '#0F172A',
-                            800: '#1E293B',
-                            700: '#334155',
-                            orange: '#F97316',
-                            green: '#16A34A',
-                            red: '#DC2626',
-                        }
-                    }
-                }
-            }
-        };
-    </script>
+    /* Application connectée */
+    #app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 84px;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(15, 23, 42, 0.96);
+      border-bottom: 2px solid #334155;
+      padding: 10px 12px;
+    }
+    .topbar-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .topbar-title {
+      font-size: 14px;
+      font-weight: 900;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .topbar-sub {
+      font-size: 12px;
+      font-weight: 800;
+      color: #4ade80;
+    }
+    .topbar-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .btn-small {
+      min-height: 38px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-install {
+      background: #f97316;
+      color: #070b14;
+      border-color: #fb923c;
+    }
+    .main-wrap {
+      flex: 1;
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 12px;
+    }
+    .section-card {
+      background: #1e293b;
+      border: 2px solid #334155;
+      border-radius: 22px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .section-heading {
+      font-size: 13px;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: #fb923c;
+      margin-bottom: 12px;
+    }
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .btn-quick {
+      min-height: 40px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #f1f5f9;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-orange {
+      min-height: 52px;
+      padding: 0 14px;
+      border-radius: 14px;
+      border: none;
+      background: #f97316;
+      color: #070b14;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .btn-whatsapp {
+      width: 100%;
+      min-height: 54px;
+      border: none;
+      border-radius: 16px;
+      background: #25d366;
+      color: #070b14;
+      font-size: 15px;
+      font-weight: 900;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(37, 211, 102, 0.28);
+    }
+    .summary-box {
+      background: #070b14;
+      border: 2px solid rgba(249, 115, 22, 0.45);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+    }
+    .part-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #070b14;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    .btn-remove {
+      border: none;
+      border-radius: 8px;
+      background: rgba(220, 38, 38, 0.22);
+      color: #fca5a5;
+      font-weight: 900;
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+    .filter-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .btn-filter {
+      min-height: 46px;
+      border-radius: 14px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .btn-filter.active-pending {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #f87171;
+    }
+    .btn-filter.active-all {
+      background: #f97316;
+      color: #070b14;
+      border-color: #fb923c;
+    }
+    .moto-card {
+      background: #1e293b;
+      border: 2px solid #334155;
+      border-left: 8px solid #dc2626;
+      border-radius: 20px;
+      padding: 14px;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+    .moto-card.settled {
+      border-left: 2px solid #16a34a;
+      border-color: rgba(22, 163, 74, 0.5);
+    }
+    .bilan-red {
+      background: linear-gradient(135deg, #dc2626, #991b1b);
+      border-radius: 22px;
+      padding: 20px;
+      margin-bottom: 14px;
+    }
+    .bilan-green {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      border-radius: 22px;
+      padding: 20px;
+      margin-bottom: 14px;
+    }
 
-    <style>
-        @keyframes pulse-mic {
-            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.75); }
-            70% { transform: scale(1.04); box-shadow: 0 0 0 14px rgba(220, 38, 38, 0); }
-            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
-        }
-        .mic-active {
-            animation: pulse-mic 1.2s infinite;
-            background-color: #DC2626 !important;
-            color: #FFFFFF !important;
-            border-color: #FCA5A5 !important;
-        }
-        body {
-            -webkit-tap-highlight-color: transparent;
-            overflow-x: hidden;
-        }
-    </style>
+    /* Navigation bas */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: rgba(15, 23, 42, 0.96);
+      border-top: 2px solid #334155;
+      padding: 8px;
+    }
+    .bottom-nav-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .nav-btn {
+      min-height: 52px;
+      border: none;
+      border-radius: 14px;
+      background: #1e293b;
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .nav-btn.active {
+      background: #f97316;
+      color: #070b14;
+    }
+
+    /* Modales */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #0f172a;
+      border: 2px solid #334155;
+      border-radius: 22px;
+      padding: 18px;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .btn-close {
+      min-width: 40px;
+      min-height: 40px;
+      border-radius: 12px;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+  </style>
 </head>
-<body class="bg-atelier-950 text-white font-sans min-h-screen flex flex-col select-none">
+<body>
+  <div id="toast-container"></div>
 
-    <!-- Notifications Toast -->
-    <div id="toast-box" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-md flex flex-col gap-2 pointer-events-none"></div>
+  <!-- ÉCRAN DE CONNEXION -->
+  <div id="auth-screen">
+    <div class="auth-card">
+      <div class="brand-box">
+        <div class="brand-badge">777</div>
+        <h1 class="brand-title">ATELIER <span>COACH ALEXIS 777</span></h1>
+        <p class="brand-sub">110cc–200cc • Tricycles • Électriques • Voix Réelle &amp; Crédits</p>
+      </div>
 
-    <!-- ===================================================================== -->
-    <!-- ÉCRAN 0 : CONNEXION PAR NUMÉRO + CODE PIN (4 CHIFFRES)              -->
-    <!-- ===================================================================== -->
-    <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-b from-atelier-900 to-atelier-950">
-        <div class="w-full max-w-md bg-atelier-800 border-2 border-atelier-700 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5">
-            <div class="text-center space-y-2">
-                <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center text-atelier-950 shadow-xl shadow-orange-500/30">
-                    <i class="fa-solid fa-motorcycle text-4xl"></i>
-                </div>
-                <h1 class="font-display font-bold text-2xl sm:text-3xl tracking-wide text-white pt-1">
-                    ATELIER <span class="text-orange-500">COACH ALEXIS 777</span>
-                </h1>
-                <p class="text-xs sm:text-sm text-slate-300 font-medium">
-                    110cc–200cc • Tricycles • Électriques • Voix Réelle & Crédits
-                </p>
-            </div>
-
-            <div class="space-y-4">
-                <div>
-                    <label for="login-phone-input" class="block text-xs font-extrabold uppercase text-orange-400 mb-1.5">
-                        <i class="fa-solid fa-phone mr-1"></i> Numéro de Téléphone Atelier
-                    </label>
-                    <div class="flex gap-2">
-                        <input type="tel" id="login-phone-input" value="07 11 40 91 29" placeholder="Ex: 07 11 40 91 29" inputmode="tel"
-                            class="flex-1 min-w-0 min-h-[56px] px-4 rounded-2xl bg-atelier-950 border-2 border-atelier-700 focus:border-orange-500 focus:outline-none text-lg font-extrabold tracking-wider text-white">
-                        <button id="btn-rec-loginPhone" type="button" onclick="toggleFieldVoice('loginPhone')" title="Enregistrer ma voix"
-                            class="min-w-[52px] min-h-[56px] rounded-2xl bg-red-600/20 border-2 border-red-500/50 text-red-300 flex items-center justify-center text-lg shrink-0 active:scale-95 transition">
-                            <i class="fa-solid fa-microphone"></i>
-                        </button>
-                        <button id="btn-play-loginPhone" type="button" onclick="playFieldVoice('loginPhone')" title="Écouter ma voix"
-                            class="min-w-[52px] min-h-[56px] rounded-2xl bg-atelier-700/40 border-2 border-atelier-700 text-slate-400 flex items-center justify-center text-lg shrink-0 active:scale-95 transition">
-                            <i class="fa-solid fa-play"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <div>
-                    <label for="login-pin-input" class="block text-xs font-extrabold uppercase text-slate-300 mb-1.5">
-                        <i class="fa-solid fa-lock mr-1 text-orange-400"></i> Code PIN Secret (4 chiffres)
-                    </label>
-                    <input type="password" id="login-pin-input" maxlength="4" value="0777" placeholder="••••" inputmode="numeric"
-                        class="w-full min-h-[56px] px-4 rounded-2xl bg-atelier-950 border-2 border-atelier-700 focus:border-orange-500 focus:outline-none text-2xl font-black tracking-[0.5em] text-center text-white">
-                </div>
-
-                <button id="btn-login-submit" type="button" onclick="handlePhoneLogin()"
-                    class="w-full min-h-[62px] rounded-2xl bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 text-white font-black text-lg uppercase tracking-wide shadow-xl shadow-green-600/30 flex items-center justify-center gap-3 active:scale-95 transition">
-                    <i class="fa-solid fa-right-to-bracket text-xl"></i>
-                    <span>ACCÉDER À MON ATELIER</span>
-                </button>
-            </div>
+      <div class="field-group">
+        <label class="field-label" for="login-phone-input">Numéro de Téléphone Atelier</label>
+        <div class="row-voice">
+          <input type="tel" id="login-phone-input" class="input-box" value="07 11 40 91 29" placeholder="Ex: 07 11 40 91 29" />
+          <button type="button" id="btn-rec-loginPhone" class="btn-mic" title="Enregistrer ma voix">&#127908;</button>
+          <button type="button" id="btn-play-loginPhone" class="btn-play" title="Écouter ma voix">&#9654;</button>
         </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="login-pin-input">Code PIN Secret (4 chiffres)</label>
+        <input type="password" id="login-pin-input" class="pin-input" maxlength="4" value="0777" inputmode="numeric" placeholder="0777" />
+      </div>
+
+      <button type="button" id="btn-login-submit" class="btn-primary-green">
+        ACCÉDER À MON ATELIER
+      </button>
     </div>
+  </div>
 
-    <!-- ===================================================================== -->
-    <!-- APPLICATION PRINCIPALE                                                -->
-    <!-- ===================================================================== -->
-    <div id="app-shell" class="hidden flex-1 flex flex-col pb-24">
+  <!-- APPLICATION PRINCIPALE -->
+  <div id="app-shell" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div>
+          <div class="topbar-title">ATELIER COACH ALEXIS 777</div>
+          <div id="header-phone" class="topbar-sub">07 11 40 91 29</div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="btn-install-pwa" class="btn-small btn-install hidden">Installer</button>
+          <button type="button" id="btn-logout" class="btn-small">Changer N°</button>
+        </div>
+      </div>
+    </header>
 
-        <!-- BARRE SUPÉRIEURE -->
-        <header class="sticky top-0 z-30 bg-atelier-900/95 backdrop-blur-md border-b-2 border-atelier-700 px-3 py-2.5 shadow-lg">
-            <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-11 h-11 rounded-2xl bg-orange-500 flex items-center justify-center text-atelier-950 shrink-0 shadow">
-                        <i class="fa-solid fa-motorcycle text-xl"></i>
-                    </div>
-                    <div class="min-w-0">
-                        <div class="font-display font-bold text-sm sm:text-base text-white truncate">
-                            ATELIER COACH ALEXIS 777
-                        </div>
-                        <div id="header-phone" class="text-xs font-extrabold text-emerald-400 truncate">
-                            07 11 40 91 29
-                        </div>
-                    </div>
-                </div>
+    <main class="main-wrap">
+      <!-- ONGLET 1 : MOTOS / CRÉDITS -->
+      <section id="tab-motos">
+        <div class="row-voice">
+          <input type="text" id="search-input" class="input-box" placeholder="Rechercher nom, téléphone, moto ou pièce..." />
+          <button type="button" id="btn-rec-searchQuery" class="btn-mic" title="Enregistrer ma voix pour la recherche">&#127908;</button>
+          <button type="button" id="btn-play-searchQuery" class="btn-play" title="Écouter l'audio de recherche">&#9654;</button>
+        </div>
 
-                <div class="flex items-center gap-2 shrink-0">
-                    <button id="btn-install-pwa" type="button" onclick="triggerPwaInstall()" title="Installer l'application"
-                        class="hidden px-2.5 h-10 rounded-xl bg-orange-500 text-atelier-950 font-black text-xs items-center gap-1.5 active:scale-95 transition">
-                        <i class="fa-solid fa-download"></i>
-                        <span class="hidden sm:inline">Installer</span>
-                    </button>
-                    <button type="button" onclick="logoutWorkshop()"
-                        class="px-3 h-10 rounded-xl bg-atelier-800 border border-atelier-700 hover:border-orange-500 text-slate-200 text-xs font-extrabold flex items-center gap-1.5 active:scale-95 transition">
-                        <i class="fa-solid fa-phone-flip text-orange-400"></i>
-                        <span>Changer N°</span>
-                    </button>
-                </div>
+        <div class="filter-grid">
+          <button type="button" id="filter-pending" class="btn-filter active-pending">
+            À Récupérer (<span id="badge-pending-count">0</span>)
+          </button>
+          <button type="button" id="filter-all" class="btn-filter">
+            Toutes (<span id="badge-all-count">0</span>)
+          </button>
+        </div>
+
+        <div id="motos-list-container"></div>
+      </section>
+
+      <!-- ONGLET 2 : NOUVELLE MOTO / FACTURE & ENVOI WHATSAPP -->
+      <section id="tab-new" class="hidden">
+        <div class="section-card">
+          <div class="section-heading">1. Client, Téléphone &amp; Engin</div>
+
+          <div class="field-group">
+            <label class="field-label" for="input-client-name">Nom du Client *</label>
+            <div class="row-voice">
+              <input type="text" id="input-client-name" class="input-box" placeholder="Ex: Moussa Koné" />
+              <button type="button" id="btn-rec-clientName" class="btn-mic" title="Enregistrer ma voix">&#127908;</button>
+              <button type="button" id="btn-play-clientName" class="btn-play" title="Écouter ma voix">&#9654;</button>
             </div>
-        </header>
+          </div>
 
-        <main class="flex-1 max-w-2xl w-full mx-auto px-3 pt-4">
+          <div class="field-group">
+            <label class="field-label green" for="input-client-phone">Téléphone Client (WhatsApp)</label>
+            <div class="row-voice">
+              <input type="tel" id="input-client-phone" class="input-box" inputmode="tel" placeholder="Ex: 07 08 09 10 11" />
+              <button type="button" id="btn-rec-clientPhone" class="btn-mic" title="Enregistrer ma voix">&#127908;</button>
+              <button type="button" id="btn-play-clientPhone" class="btn-play" title="Écouter ma voix">&#9654;</button>
+            </div>
+          </div>
 
-            <!-- ============================================================= -->
-            <!-- ONGLET 1 : MOTOS / CRÉDITS                                      -->
-            <!-- ============================================================= -->
-            <section id="tab-motos" class="space-y-4">
-                <div class="flex items-center gap-2">
-                    <div class="relative flex-1 min-w-0">
-                        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                        <input type="text" id="search-input" oninput="renderMotosList()" placeholder="Nom client, téléphone, moto ou pièce..."
-                            class="w-full min-h-[54px] pl-10 pr-9 rounded-2xl bg-atelier-800 border-2 border-atelier-700 focus:border-orange-500 focus:outline-none text-sm sm:text-base font-bold text-white placeholder-slate-400">
-                        <button id="btn-clear-search" type="button" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 p-1">
-                            <i class="fa-solid fa-circle-xmark text-lg"></i>
-                        </button>
-                    </div>
-                    <button id="btn-rec-searchQuery" type="button" onclick="toggleFieldVoice('searchQuery')" title="Enregistrer ma voix pour la recherche"
-                        class="min-w-[48px] min-h-[54px] rounded-2xl bg-red-600/20 border-2 border-red-500/50 text-red-300 flex items-center justify-center shrink-0 active:scale-95 transition">
-                        <i class="fa-solid fa-microphone"></i>
-                    </button>
-                    <button id="btn-play-searchQuery" type="button" onclick="playFieldVoice('searchQuery')" title="Écouter l'audio de recherche"
-                        class="min-w-[48px] min-h-[54px] rounded-2xl bg-atelier-700/40 border-2 border-atelier-700 text-slate-400 flex items-center justify-center shrink-0 active:scale-95 transition">
-                        <i class="fa-solid fa-play"></i>
-                    </button>
-                </div>
+          <div class="field-group">
+            <label class="field-label" for="input-moto-model">Moto / Tricycle / Électrique *</label>
+            <div class="row-voice">
+              <input type="text" id="input-moto-model" class="input-box" placeholder="Ex: Apsonic 150cc" />
+              <button type="button" id="btn-rec-motoModel" class="btn-mic" title="Enregistrer ma voix">&#127908;</button>
+              <button type="button" id="btn-play-motoModel" class="btn-play" title="Écouter ma voix">&#9654;</button>
+            </div>
+            <div class="quick-grid">
+              <button type="button" class="btn-quick" data-moto="Apsonic 125cc">Apsonic</button>
+              <button type="button" class="btn-quick" data-moto="Sanya 150cc">Sanya</button>
+              <button type="button" class="btn-quick" data-moto="TVS 125cc">TVS</button>
+              <button type="button" class="btn-quick" data-moto="Yamaha 125cc">Yamaha</button>
+              <button type="button" class="btn-quick" data-moto="Tricycle 200cc">Tricycle</button>
+              <button type="button" class="btn-quick" data-moto="Moto Électrique">Électrique</button>
+            </div>
+          </div>
+        </div>
 
-                <div class="grid grid-cols-2 gap-2.5">
-                    <button type="button" id="filter-pending" onclick="setListFilter('pending')"
-                        class="min-h-[52px] px-3 rounded-2xl bg-red-600 text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow transition">
-                        <i class="fa-solid fa-motorcycle"></i>
-                        <span>À Récupérer (<span id="badge-pending-count">0</span>)</span>
-                    </button>
-                    <button type="button" id="filter-all" onclick="setListFilter('all')"
-                        class="min-h-[52px] px-3 rounded-2xl bg-atelier-800 border border-atelier-700 text-slate-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
-                        <i class="fa-solid fa-list-check"></i>
-                        <span>Toutes (<span id="badge-all-count">0</span>)</span>
-                    </button>
-                </div>
+        <div class="section-card">
+          <div class="section-heading">2. Pièces Remplacées &amp; Prix (FCFA)</div>
+          <div class="row-voice">
+            <input type="text" id="input-part-name" class="input-box" placeholder="Pièce (ex: Kit chaîne)" />
+            <button type="button" id="btn-rec-partName" class="btn-mic" title="Enregistrer ma voix pour la pièce">&#127908;</button>
+            <button type="button" id="btn-play-partName" class="btn-play" title="Écouter ma voix">&#9654;</button>
+            <input type="number" id="input-part-price" class="input-box" style="max-width: 105px; color: #fb923c;" inputmode="numeric" placeholder="FCFA" />
+            <button type="button" id="btn-add-part" class="btn-orange" title="Ajouter">+</button>
+          </div>
 
-                <div id="motos-list-container" class="space-y-3"></div>
-            </section>
+          <div id="draft-parts-container" style="margin-top: 10px;">
+            <div style="text-align: center; padding: 12px; color: #94a3b8; font-size: 13px; background: #070b14; border-radius: 12px;">
+              Aucune pièce ajoutée pour l'instant
+            </div>
+          </div>
 
-            <!-- ============================================================= -->
-            <!-- ONGLET 2 : NOUVELLE MOTO / FACTURE & ENVOI WHATSAPP           -->
-            <!-- ============================================================= -->
-            <section id="tab-new" class="hidden space-y-4">
+          <div class="summary-box">
+            <span style="font-weight: 900; font-size: 13px; color: #cbd5e1;">TOTAL :</span>
+            <span id="draft-total-display" style="font-weight: 900; font-size: 22px; color: #fb923c;">0 FCFA</span>
+          </div>
+        </div>
 
-                <!-- ÉTAPE 1 : CLIENT, TÉLÉPHONE & ENGIN -->
-                <div class="bg-atelier-800 border-2 border-atelier-700 rounded-3xl p-4 space-y-4">
-                    <div class="flex items-center gap-2 text-orange-400 font-black text-sm uppercase">
-                        <span class="w-7 h-7 rounded-full bg-orange-500 text-atelier-950 flex items-center justify-center text-xs font-black">1</span>
-                        <span>Client, Téléphone & Engin</span>
-                    </div>
+        <div class="section-card">
+          <div class="section-heading">3. Avance Payée &amp; Note Audio (0 = Crédit)</div>
+          <div class="row-voice">
+            <input type="number" id="input-advance-paid" class="input-box" style="color: #4ade80;" value="0" inputmode="numeric" />
+            <button type="button" id="btn-rec-advancePaid" class="btn-mic" title="Enregistrer ma voix pour l'avance">&#127908;</button>
+            <button type="button" id="btn-play-advancePaid" class="btn-play" title="Écouter ma voix">&#9654;</button>
+            <button type="button" id="btn-full-paid" class="btn-small" style="min-height: 52px; border-color: #22c55e; color: #4ade80;">Tout Payé</button>
+          </div>
 
-                    <!-- Nom du client -->
-                    <div>
-                        <label for="input-client-name" class="block text-xs font-extrabold uppercase text-slate-300 mb-1">Nom du Client *</label>
-                        <div class="flex gap-2">
-                            <input type="text" id="input-client-name" placeholder="Ex: Moussa Koné"
-                                class="flex-1 min-w-0 min-h-[54px] px-4 rounded-2xl bg-atelier-950 border-2 border-atelier-700 focus:border-orange-500 focus:outline-none text-base font-bold text-white">
-                            <button id="btn-rec-clientName" type="button" onclick="toggleFieldVoice('clientName')" title="Enregistrer ma voix"
-                                class="min-w-[48px] min-h-[54px] rounded-2xl bg-red-600/20 border-2 border-red-500/50 text-red-300 flex items-center justify-center shrink-0 active:scale-95 transition">
-                                <i class="fa-solid fa-microphone"></i>
-                            </button>
-                            <button id="btn-play-clientName" type="button" onclick="playFieldVoice('clientName')" title="Écouter ma voix"
-                                class="min-w-[48px] min-h-[54px] rounded-2xl bg-atelier-700/40 border-2 border-atelier-700 text-slate-400 flex items-center justify-center shrink-0 active:scale-95 transition">
-                                <i class="fa-solid fa-play"></i>
-                            </button>
-                        </div>
-                    </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-weight: 800; font-size: 14px;">
+            <span style="color: #cbd5e1;">Reste à payer (Crédit) :</span>
+            <span id="draft-remaining-display" style="color: #f87171; font-size: 18px;">0 FCFA</span>
+          </div>
 
-                    <!-- Téléphone client (WhatsApp) -->
-                    <div>
-                        <label for="input-client-phone" class="block text-xs font-extrabold uppercase text-emerald-400 mb-1">
-                            <i class="fa-brands fa-whatsapp mr-1"></i> Téléphone Client (pour envoi WhatsApp)
-                        </label>
-                        <div class="flex gap-2">
-                            <input type="tel" id="input-client-phone" placeholder="Ex: 07 08 09 10 11" inputmode="tel"
-                                class="flex-1 min-w-0 min-h-[54px] px-4 rounded-2xl bg-atelier-950 border-2 border-atelier-700 focus:border-emerald-500 focus:outline-none text-base font-bold text-white">
-                            <button id="btn-rec-clientPhone" type="button" onclick="toggleFieldVoice('clientPhone')" title="Enregistrer ma voix"
-                                class="min-w-[48px] min-h-[54px] rounded-2xl bg-red-600/20 border-2 border-red-500/50 text-red-300 flex items-center justify-center shrink-0 active:scale-95 transition">
-                                <i class="fa-solid fa-microphone"></i>
-                            </button>
-                            <button id="btn-play-clientPhone" type="button" onclick="playFieldVoice('clientPhone')" title="Écouter ma voix"
-                                class="min-w-[48px] min-h-[54px] rounded-2xl bg-atelier-700/40 border-2 border-atelier-700 text-slate-400 flex items-center justify-center shrink-0 active:scale-95 transition">
-                                <i class="fa-solid fa-play"></i>
-                            </button>
-                        </div>
-                    </div>
+          <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid #334155;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <span style="font-size: 11px; font-weight: 900; text-transform: uppercase; color: #fbbf24;">Note audio avance / crédit</span>
+              <span id="draft-audio-status" style="font-size: 12px; font-weight: 700; color: #94a3b8;">Aucun audio</span>
+            </div>
+            <div class="row-voice">
+              <button type="button" id="btn-record-draft-audio" class="btn-mic" style="flex: 1; font-size: 13px; padding: 0 12px;">
+                &#127908; Enregistrer audio avance/crédit
+              </button>
+              <button type="button" id="btn-clear-draft-audio" class="btn-remove hidden">Effacer</button>
+            </div>
+            <audio id="draft-audio-player" controls class="hidden" style="width: 100%; height: 42px; margin-top: 8px;"></audio>
+          </div>
+        </div>
 
-                    <!-- Modèle engin -->
-                    <div>
-                        <label for="input-moto-model" class="block text-xs font-extrabold uppercase text-slate-300 mb-1">Moto / Tricycle / Électrique *</label>
-                        <div class="flex gap-2 mb-2">
-                            <input type="text" id="input-moto-model" placeholder="Ex: Apsonic 150cc"
-                                class="flex-1 min-w-0 min-h-[54px] px-4 rounded-2xl bg-atelier-950 border-2 border-atelier-700 focus:border-orange-500 focus:outline-none text-base font-bold text-white">
-                            <button id="btn-rec-motoModel" type="button" onclick="toggleFieldVoice('motoModel')" title="Enregistrer ma voix"
-                                class="min-w-[48px] min-h-[54px] rounded-2xl bg-red-600/20 border-2 border-red-500/50 text-red-300 flex items-center justify-center shrink-0 active:scale-95 transition">
-                                <i class="fa-solid fa-microphone"></i>
-                            </button>
-                            <button id="btn-play-motoModel" type="button" onclick="playFieldVoice('motoModel')" title="Écouter ma voix"
-                                class="min-w-[48px] min-h-[54px] rounded-2xl bg-atelier-700/40 border-2 border-atelier-700 text-slate-400 flex items-center justify-center shrink-0 active:scale-95 transition">
-                                <i class="fa-solid fa-play"></i>
-                            </button>
-                        </div>
-                        <div class="grid grid-cols-3 gap-2">
-                            <button type="button" onclick="pickMoto('Apsonic 125cc')" class="min-h-[42px] px-2 rounded-xl bg-atelier-900 border border-atelier-700 hover:border-orange-500 font-extrabold text-xs truncate">Apsonic</button>
-                            <button type="button" onclick="pickMoto('Sanya 150cc')" class="min-h-[42px] px-2 rounded-xl bg-atelier-900 border border-atelier-700 hover:border-orange-500 font-extrabold text-xs truncate">Sanya</button>
-                            <button type="button" onclick="pickMoto('TVS 125cc')" class="min-h-[42px] px-2 rounded-xl bg-atelier-900 border border-atelier-700 hover:border-orange-500 font-extrabold text-xs truncate">TVS</button>
-                            <button type="button" onclick="pickMoto('Yamaha 125cc')" class="min-h-[42px] px-2 rounded-xl bg-atelier-900 border border-atelier-700 hover:border-orange-500 font-extrabold text-xs truncate">Yamaha</button>
-                            <button type="button" onclick="pickMoto('Tricycle 200cc')" class="min-h-[42px] px-2 rounded-xl bg-atelier-900 border border-atelier-700 hover:border-orange-500 font-extrabold text-xs truncate">Tricycle</button>
-                            <button type="button" onclick="pickMoto('Moto Électrique')" class="min-h-[42px] px-2 rounded-xl bg-atelier-900 border border-atelier-700 hover:border-orange-500 font-extrabold text-xs text-orange-300 truncate">Électrique</button>
-                        </div>
-                    </div>
-                </div>
+        <button type="button" id="btn-save-moto" class="btn-primary-green" style="margin-bottom: 10px;">
+          ENREGISTRER LA MOTO
+        </button>
 
-                <!-- ÉTAPE 2 : PIÈCES & PRIX -->
-                <div class="bg-atelier-800 border-2 border-atelier-700 rounded-3xl p-4 space-y-3">
-                    <div class="flex items-center gap-2 text-orange-400 font-black text-sm uppercase">
-                        <span class="w-7 h-7 rounded-full bg-orange-500 text-atelier-950 flex items-center justify-center text-xs font-black">2</span>
-                        <span>Pièces Remplacées & Prix (FCFA)</span>
-                    </div>
+        <button type="button" id="btn-draft-whatsapp" class="btn-whatsapp">
+          Confirmer &amp; Envoyer sur son WhatsApp
+        </button>
+      </section>
 
-                    <div class="flex gap-2">
-                        <input type="te
+      <!-- ONGLET 3 : MON BILAN -->
+      <section id="tab-bilan" class="hidden">
+        <div class="bilan-red">
+          <div style="font-size: 12px; font-weight: 900; text-transform: uppercase;">Total Crédits / À Récupérer</div>
+          <div id="bilan-total-credits" style="font-size: 32px; font-weight: 900; margin-top: 6px;">0 FCFA</div>
+          <div id="bilan-count-pending" style="font-size: 13px; font-weight: 700; margin-top: 4px;">0 moto en attente</div>
+        </div>
+
+        <div class="bilan-green">
+          <div style="font-size: 12px; font-weight: 900; text-transform: uppercase;">Total Argent Encaissé</div>
+          <div id="bilan-total-paid" style="font-size: 32px; font-weight: 900; margin-top: 6px;">0 FCFA</div>
+          <div id="bilan-count-total" style="font-size: 13px; font-weight: 700; margin-top: 4px;">0 facture enregistrée</div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <div class="bottom-nav-inner">
+        <button type="button" id="nav-motos" class="nav-btn active">Motos / Crédits</button>
+        <button type="button" id="nav-new" class="nav-btn">Nouvelle Moto</button>
+        <button type="button" id="nav-bilan" class="nav-btn">Mon Bilan</button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- MODALE CONFIRMATION WHATSAPP -->
+  <div id="whatsapp-confirm-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 style="margin: 0; font-size: 18px; font-weight: 900; color: #4ade80;">Confirmer l'envoi WhatsApp</h3>
+        <button type="button" id="btn-close-wa-modal" class="btn-close">×</button>
+      </div>
+      <div id="wa-confirm-summary" style="background: #070b14; border: 1px solid #334155; border-radius: 14px; padding: 12px; font-size: 13px; white-space: pre-line; margin-bottom: 14px;"></div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+        <button type="button" id="btn-cancel-wa" class="btn-small" style="min-height: 48px;">Annuler</button>
+        <button type="button" id="btn-confirm-wa" class="btn-whatsapp" style="min-height: 48px; font-size: 13px;">Confirmer &amp; Envoyer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE DÉTAIL FICHE MOTO -->
+  <div id="detail-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <span id="modal-badge" style="display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 900; background: #dc2626;">À PAYER</span>
+          <h2 id="modal-client-title" style="margin: 8px 0 2px; font-size: 22px; font-weight: 900;">Client</h2>
+          <div id="modal-moto-subtitle" style="font-size: 13px; font-weight: 700; color: #fb923c;">Moto</div>
+        </div>
+        <button type="button" id="btn-close-detail" class="btn-close">×</button>
+      </div>
+
+      <div id="modal-parts-list" style="background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 12px; margin-bottom: 12px;"></div>
+
+      <div style="background: #070b14; border: 2px solid #334155; border-radius: 14px; padding: 12px; margin-bottom: 12px;">
+        <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px;">
+          <span>Total Facture :</span>
+          <strong id="modal-total-amount">0 FCFA</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 13px; color: #4ade80; margin-bottom: 8px;">
+          <span>Déjà Payé / Avance :</span>
+          <strong id="modal-paid-amount">0 FCFA</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #334155; padding-top: 8px;">
+          <strong style="font-size: 14px;">Reste à payer :</strong>
+          <strong id="modal-remaining-amount" style="font-size: 22px; color: #f87171;">0 FCFA</strong>
+        </div>
+      </div>
+
+      <div id="modal-audio-section" class="hidden" style="background: #1e293b; border: 1px solid rgba(251, 191, 36, 0.5); border-radius: 14px; padding: 12px; margin-bottom: 12px;">
+        <div style="font-size: 11px; font-weight: 900; text-transform: uppercase; color: #fbbf24; margin-bottom: 6px;">Note audio avance / crédit</div>
+        <audio id="modal-audio-player" controls style="width: 100%; height: 42px;"></audio>
+      </div>
+
+      <div id="modal-field-audios-box" class="hidden" style="background: #1e293b; border: 1px solid rgba(96, 165, 250, 0.5); border-radius: 14px; padding: 12px; margin-bottom: 12px;">
+        <div style="font-size: 11px; font-weight: 900; text-transform: uppercase; color: #93c5fd; margin-bottom: 6px;">Enregistrements vocaux du dossier</div>
+        <div id="modal-field-audios-list"></div>
+      </div>
+
+      <div id="modal-settle-section" style="background: rgba(20, 83, 45, 0.35); border: 2px solid rgba(34, 197, 94, 0.45); border-radius: 14px; padding: 12px; margin-bottom: 12px;">
+        <button type="button" id="btn-settle-full" class="btn-primary-green" style="min-height: 48px; font-size: 13px; margin-bottom: 8px;">
+          Tout encaisser &amp; Marquer récupérée
+        </button>
+        <div class="row-voice">
+          <input type="number" id="modal-partial-input" class="input-box" style="min-height: 46px; font-size: 14px;" inputmode="numeric" placeholder="Ou avance FCFA" />
+          <button type="button" id="btn-add-partial" class="btn-small" style="min-height: 46px; border-color: #22c55e; color: #86efac;">Valider Avance</button>
+        </div>
+      </div>
+
+      <button type="button" id="btn-modal-whatsapp" class="btn-whatsapp" style="margin-bottom: 8px;">
+        Confirmer &amp; Envoyer sur son WhatsApp
+      </button>
+
+      <button type="button" id="btn-delete-fiche" class="btn-remove" style="width: 100%; min-height: 44px; font-size: 13px;">
+        Supprimer cette fiche
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      try {
+        var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0f172a"/><circle cx="96" cy="96" r="68" fill="#f97316"/><text x="96" y="114" font-size="64" font-weight="900" text-anchor="middle" fill="#070b14" font-family="Arial,sans-serif">777</text></svg>';
+        var manifestBlob = new Blob([JSON.stringify({
+          name: "Atelier Coach Alexis 777",
+          short_name: "Alexis 777",
+          start_url: "./",
+          display: "standalone",
+          background_color: "#070b14",
+          theme_color: "#f97316",
+          icons: [{ src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg), sizes: "192x192", type: "image/svg+xml" }]
+        })], { type: "application/manifest+json" });
+        var manifestLink = document.getElementById("pwa-manifest-link");
+        if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+      } catch (e) {}
+
+      var deferredPrompt = null;
+      window.addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        var btn = document.getElementById("btn-install-pwa");
+        if (btn) btn.classList.remove("hidden");
+      });
+
+      var currentPhone = "";
+      var currentPhoneFormatted = "";
+      var motos = [];
+      var listFilter = "pending";
+      var draftParts = [];
+      var draftFieldAudios = {};
+      var draftAudioDataUrl = "";
+      var selectedMotoId = null;
+      var deleteConfirmed = false;
+      var pendingWhatsApp = null;
+
+      var mediaRecorder = null;
+      var audioChunks = [];
+      var activeRecordTarget = null;
+      var playingAudio = null;
+
+      var FIELD_KEYS = ["loginPhone", "searchQuery", "clientName", "clientPhone", "motoModel", "partName", "advancePaid"];
+      var FIELD_LABELS = {
+        loginPhone: "Numéro atelier",
+        searchQuery: "Recherche",
+        clientName: "Nom du client",
+        clientPhone: "Téléphone client",
+        motoModel: "Moto / Tricycle / Électrique",
+        partName: "Pièce remplacée",
+        advancePaid: "Avance payée"
+      };
+
+      function toast(msg, type) {
+        var box = document.getElementById("toast-container");
+        if (!box) return;
+        var div = document.createElement("div");
+        div.className = "toast-item toast-" + (type || "info");
+        div.textContent = msg;
+        box.appendChild(div);
+        setTimeout(function () {
+          if (div && div.parentNode) div.parentNode.removeChild(div);
+        }, 2800);
+      }
+
+      function fmt(amount) {
+        var n = Math.max(0, Math.round(Number(amount) || 0));
+        return n.toLocaleString("fr-FR") + " FCFA";
+      }
+
+      function formatPhoneDisplay(digits) {
+        var d = (digits || "").replace(/\D/g, "");
+        if (d.length === 10) {
+          return d.replace(/(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})/, "$1 $2 $3 $4 $5");
+        }
+        return d;
+      }
+
+      function normalizeWaPhone(raw) {
+        var d = (raw || "").replace(/\D/g, "");
+        if (d.length === 10 && d.indexOf("225") !== 0) {
+          d = "225" + d;
+        }
+        return d;
+      }
+
+      function storageGet(k) {
+        try { return localStorage.getItem(k); } catch (e) { return null; }
+      }
+
+      function storageSet(k, v) {
+        try { localStorage.setItem(k, v); return true; } catch (e) {
+          toast("Mémoire pleine : supprimez d'anciens audios.", "error");
+          return false;
+        }
+      }
+
+      function calcFinances(m) {
+        var parts = Array.isArray(m.parts) ? m.parts : [];
+        var total = parts.reduce(function (s, p) { return s + (Number(p.price) || 0); }, 0);
+        var paid = Math.min(total, Math.max(0, Number(m.paidAmount) || 0));
+        var remaining = Math.max(0, total - paid);
+        var isSettled = Boolean(m.pickedUp) || remaining === 0;
+        return { total: total, paid: paid, remaining: remaining, isSettled: isSettled };
+      }
+
+      function stopPlayback() {
+        if (playingAudio) {
+          try { playingAudio.pause(); playingAudio.currentTime = 0; } catch (e) {}
+          playingAudio = null;
+        }
+      }
+
+      function refreshFieldPlayButtons() {
+        FIELD_KEYS.forEach(function (key) {
+          var btn = document.getElementById("btn-play-" + key);
+          if (!btn) return;
+          if (draftFieldAudios[key]) {
+            btn.classList.add("has-voice");
+          } else {
+            btn.classList.remove("has-voice");
+          }
+        });
+      }
+
+      function playFieldVoice(key) {
+        var src = draftFieldAudios[key];
+        if (!src) {
+          toast("Aucun enregistrement vocal sur « " + (FIELD_LABELS[key] || key) + " ».", "info");
+          return;
+        }
+        stopPlayback();
+        var audio = new Audio(src);
+        playingAudio = audio;
+        audio.onended = function () { playingAudio = null; };
+        audio.play().catch(function () {
+          toast("Impossible de relire cet audio.", "error");
+        });
+      }
+
+      function resetRecordVisual(target) {
+        if (target && target.kind === "field") {
+          var b = document.getElementById("btn-rec-" + target.key);
+          if (b) b.classList.remove("mic-recording");
+          return;
+        }
+        var db = document.getElementById("btn-record-draft-audio");
+        if (db) {
+          db.classList.remove("mic-recording");
+          db.textContent = "🎤 Enregistrer audio avance/crédit";
+        }
+      }
+
+      function toggleRecording(target) {
+        if (mediaRecorder && mediaRecorder.state === "recording") {
+          mediaRecorder.stop();
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+          toast("Enregistrement micro non disponible sur ce navigateur.", "error");
+          return;
+        }
+        stopPlayback();
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+          audioChunks = [];
+          activeRecordTarget = target;
+          mediaRecorder = new MediaRecorder(stream);
+          mediaRecorder.ondataavailable = function (ev) {
+            if (ev.data && ev.data.size > 0) audioChunks.push(ev.data);
+          };
+          mediaRecorder.onstop = function () {
+            var doneTarget = activeRecordTarget;
+            stream.getTracks().forEach(function (t) { t.stop(); });
+            resetRecordVisual(doneTarget);
+            var blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+            audioChunks = [];
+            activeRecordTarget = null;
+            if (!blob.size) return;
+
+            var reader = new FileReader();
+            reader.onloadend = function () {
+              var dataUrl = reader.result;
+              if (doneTarget && doneTarget.kind === "field") {
+                draftFieldAudios[doneTarget.key] = dataUrl;
+                refreshFieldPlayButtons();
+                toast("Voix enregistrée pour « " + (FIELD_LABELS[doneTarget.key] || doneTarget.key) + " ».", "success");
+              } else if (doneTarget === "draft") {
+                draftAudioDataUrl = dataUrl;
+                syncDraftAudio();
+                toast("Note audio avance/crédit enregistrée.", "success");
+              }
+            };
+            reader.readAsDataURL(blob);
+          };
+          mediaRecorder.start();
+          if (target && target.kind === "field") {
+            var btn = document.getElementById("btn-rec-" + target.key);
+            if (btn) btn.classList.add("mic-recording");
+            toast("Parlez pour « " + (FIELD_LABELS[target.key] || target.key) + " »... Appuyez pour arrêter.", "info");
+          } else {
+            var dBtn = document.getElementById("btn-record-draft-audio");
+            if (dBtn) {
+              dBtn.classList.add("mic-recording");
+              dBtn.textContent = "⏹ Arrêter l'enregistrement";
+            }
+            toast("Enregistrement en cours... Appuyez pour arrêter.", "info");
+          }
+        }).catch(function () {
+          toast("Autorisez l'accès au micro dans votre navigateur.", "error");
+        });
+      }
+
+      function syncDraftAudio() {
+        var player = document.getElementById("draft-audio-player");
+        var status = document.getElementById("draft-audio-status");
+        var clearBtn = document.getElementById("btn-clear-draft-audio");
+        if (!player || !status || !clearBtn) return;
+        if (draftAudioDataUrl) {
+          player.src = draftAudioDataUrl;
+          player.classList.remove("hidden");
+          status.textContent = "Audio prêt";
+          status.style.color = "#4ade80";
+          clearBtn.classList.remove("hidden");
+        } else {
+          player.pause();
+          player.removeAttribute("src");
+          player.load();
+          player.classList.add("hidden");
+          status.textContent = "Aucun audio";
+          status.style.color = "#94a3b8";
+          clearBtn.classList.add("hidden");
+        }
+      }
+
+      function handleLogin() {
+        var phoneInput = document.getElementById("login-phone-input");
+        var pinInput = document.getElementById("login-pin-input");
+        var digits = (phoneInput ? phoneInput.value : "").replace(/\D/g, "");
+        var pin = (pinInput ? pinInput.value : "").replace(/\D/g, "");
+
+        if (digits.length < 8) {
+          toast("Entrez un numéro valide (au moins 8 chiffres).", "error");
+          return;
+        }
+        if (pin.length !== 4) {
+          toast("Entrez votre code PIN secret à 4 chiffres.", "error");
+          return;
+        }
+        var savedPin = storageGet("alexis777_pin_" + digits);
+        if (savedPin && savedPin !== pin) {
+          toast("Code PIN incorrect pour ce numéro.", "error");
+          return;
+        }
+        storageSet("alexis777_pin_" + digits, pin);
+
+        currentPhone = digits;
+        currentPhoneFormatted = formatPhoneDisplay(digits);
+        var hdr = document.getElementById("header-phone");
+        if (hdr) hdr.textContent = currentPhoneFormatted;
+
+        try {
+          motos = JSON.parse(storageGet("alexis777_motos_" + currentPhone) || "[]");
+          if (!Array.isArray(motos)) motos = [];
+        } catch (e) {
+          motos = [];
+        }
+
+        document.getElementById("auth-screen").classList.add("hidden");
+        document.getElementById("app-shell").classList.remove("hidden");
+        refreshAll();
+        toast("Bienvenue sur Atelier Coach Alexis 777", "success");
+      }
+
+      function logout() {
+        stopPlayback();
+        currentPhone = "";
+        currentPhoneFormatted = "";
+        document.getElementById("app-shell").classList.add("hidden");
+        document.getElementById("auth-screen").classList.remove("hidden");
+      }
+
+      function switchTab(tab) {
+        ["motos", "new", "bilan"].forEach(function (t) {
+          var sec = document.getElementById("tab-" + t);
+          var nav = document.getElementById("nav-" + t);
+          if (sec) sec.classList.toggle("hidden", t !== tab);
+          if (nav) nav.classList.toggle("active", t === tab);
+        });
+        if (tab === "bilan") updateBilan();
+      }
+
+      function setFilter(mode) {
+        listFilter = mode === "all" ? "all" : "pending";
+        var bPend = document.getElementById("filter-pending");
+        var bAll = document.getElementById("filter-all");
+        if (bPend) bPend.className = "btn-filter" + (listFilter === "pending" ? " active-pending" : "");
+        if (bAll) bAll.className = "btn-filter" + (listFilter === "all" ? " active-all" : "");
+        renderMotosList();
+      }
+
+      function addPart() {
+        var nameEl = document.getElementById("input-part-name");
+        var priceEl = document.getElementById("input-part-price");
+        var name = (nameEl ? nameEl.value : "").trim();
+        var price = parseInt(priceEl ? priceEl.value : "0", 10);
+
+        if (!name) {
+          toast("Entrez le nom de la pièce.", "error");
+          return;
+        }
+        if (isNaN(price) || price <= 0) {
+          toast("Entrez un prix valide en FCFA.", "error");
+          return;
+        }
+        var pVoice = draftFieldAudios.partName || "";
+        draftParts.push({ name: name, price: price, voiceNote: pVoice });
+        if (draftFieldAudios.partName) {
+          delete draftFieldAudios.partName;
+          refreshFieldPlayButtons();
+        }
+        nameEl.value = "";
+        priceEl.value = "";
+        renderDraftParts();
+        updateDraftSummary();
+      }
+
+      function renderDraftParts() {
+        var box = document.getElementById("draft-parts-container");
+        if (!box) return;
+        if (draftParts.length === 0) {
+          box.innerHTML = '<div style="text-align: center; padding: 12px; color: #94a3b8; font-size: 13px; background: #070b14; border-radius: 12px;">Aucune pièce ajoutée pour l\'instant</div>';
+          return;
+        }
+        box.innerHTML = draftParts.map(function (p, idx) {
+          return '<div class="part-row"><span style="font-weight:700;font-size:13px;">' + (idx + 1) + '. ' + p.name + '</span><div style="display:flex;align-items:center;gap:8px;"><strong style="color:#fb923c;font-size:13px;">' + fmt(p.price) + '</strong><button type="button" class="btn-remove" data-del-part="' + idx + '">×</button></div></div>';
+        }).join("");
+
+        box.querySelectorAll("[data-del-part]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var i = parseInt(btn.getAttribute("data-del-part"), 10);
+            draftParts.splice(i, 1);
+            renderDraftParts();
+            updateDraftSummary();
+          });
+        });
+      }
+
+      function updateDraftSummary() {
+        var total = draftParts.reduce(function (s, p) { return s + (Number(p.price) || 0); }, 0);
+        var adv = Math.max(0, parseInt(document.getElementById("input-advance-paid").value, 10) || 0);
+        var rem = Math.max(0, total - adv);
+        document.getElementById("draft-total-display").textContent = fmt(total);
+        document.getElementById("draft-remaining-display").textContent = fmt(rem);
+      }
+
+      function saveMotos() {
+        if (!currentPhone) return;
+        storageSet("alexis777_motos_" + currentPhone, JSON.stringify(motos));
+        refreshAll();
+      }
+
+      function saveMoto() {
+        if (!currentPhone) {
+          toast("Connectez-vous d'abord.", "error");
+          return;
+        }
+        var clientName = (document.getElementById("input-client-name").value || "").trim();
+        var clientPhone = (document.getElementById("input-client-phone").value || "").trim();
+        var motoModel = (document.getElementById("input-moto-model").value || "").trim() || "Moto";
+        var paidRaw = Math.max(0, parseInt(document.getElementById("input-advance-paid").value, 10) || 0);
+
+        if (!clientName) {
+          toast("Entrez le nom du client.", "error");
+          return;
+        }
+        if (draftParts.length === 0) {
+          toast("Ajoutez au moins une pièce ou réparation.", "error");
+          return;
+        }
+
+        var total = draftParts.reduce(function (s, p) { return s + (Number(p.price) || 0); }, 0);
+        var paid = Math.min(paidRaw, total);
+
+        motos.unshift({
+          id: "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          clientName: clientName,
+          clientPhone: clientPhone,
+          motoModel: motoModel,
+          parts: draftParts.slice(),
+          paidAmount: paid,
+          pickedUp: paid >= total,
+          audioNote: draftAudioDataUrl || "",
+          fieldAudios: Object.assign({}, draftFieldAudios),
+          createdAt: new Date().toISOString()
+        });
+
+        saveMotos();
+        document.getElementById("input-client-name").value = "";
+        document.getElementById("input-client-phone").value = "";
+        document.getElementById("input-moto-model").value = "";
+        document.getElementById("input-advance-paid").value = "0";
+        draftParts = [];
+        draftFieldAudios = {};
+        draftAudioDataUrl = "";
+        renderDraftParts();
+        refreshFieldPlayButtons();
+        syncDraftAudio();
+        updateDraftSummary();
+
+        toast("Dossier enregistré pour " + clientName + " !", "success");
+        switchTab("motos");
+      }
+
+      function refreshAll() {
+        var pending = motos.filter(function (m) { return !calcFinances(m).isSettled; }).length;
+        document.getElementById("badge-pending-count").textContent = String(pending);
+        document.getElementById("badge-all-count").textContent = String(motos.length);
+        renderMotosList();
+        updateBilan();
+        if (selectedMotoId) {
+          var current = motos.find(function (m) { return m.id === selectedMotoId; });
+          if (current) renderDetailModal(current);
+        }
+      }
+
+      function renderMotosList() {
+        var container = document.getElementById("motos-list-container");
+        if (!container) return;
+        var q = (document.getElementById("search-input").value || "").trim().toLowerCase();
+
+        var filtered = motos.filter(function (m) {
+          var fin = calcFinances(m);
+          if (listFilter === "pending" && fin.isSettled) return false;
+          if (!q) return true;
+          var n = (m.clientName || "").toLowerCase().indexOf(q) !== -1;
+          var ph = (m.clientPhone || "").toLowerCase().indexOf(q) !== -1;
+          var mo = (m.motoModel || "").toLowerCase().indexOf(q) !== -1;
+          var pa = (m.parts || []).some(function (p) { return (p.name || "").toLowerCase().indexOf(q) !== -1; });
+          return n || ph || mo || pa;
+        });
+
+        if (filtered.length === 0) {
+          container.innerHTML = '<div style="text-align:center;padding:28px 14px;background:#1e293b;border:1px solid #334155;border-radius:20px;color:#94a3b8;font-weight:700;">Aucune moto dans cette liste.</div>';
+          return;
+        }
+
+        container.innerHTML = filtered.map(function (m) {
+          var fin = calcFinances(m);
+          var partsTxt = (m.parts || []).map(function (p) { return p.name + " (" + Number(p.price || 0).toLocaleString("fr-FR") + " F)"; }).join(" • ");
+          var hasVoice = Boolean(m.audioNote) || Boolean(m.fieldAudios && Object.keys(m.fieldAudios).some(function (k) { return m.fieldAudios[k]; }));
+          var badge = fin.isSettled
+            ? '<span style="padding:3px 9px;border-radius:999px;background:#16a34a;font-size:10px;font-weight:900;">PAYÉ / RÉCUPÉRÉE</span>'
+            : '<span style="padding:3px 9px;border-radius:999px;background:#dc2626;font-size:10px;font-weight:900;">À RÉCUPÉRER</span>';
+
+          return '<div class="moto-card' + (fin.isSettled ? " settled" : "") + '" data-open-id="' + m.id + '">' +
+            '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">' +
+              '<div style="min-width:0;">' +
+                badge +
+                '<div style="font-size:20px;font-weight:900;margin-top:6px;">' + m.clientName + '</div>' +
+                '<div style="font-size:12px;font-weight:800;color:#fb923c;margin-top:2px;">' + m.motoModel + (m.clientPhone ? " • " + m.clientPhone : "") + '</div>' +
+              '</div>' +
+              '<div style="text-align:right;background:#070b14;padding:8px 10px;border-radius:12px;border:1px solid #334155;flex-shrink:0;">' +
+                '<div style="font-size:10px;font-weight:900;color:#94a3b8;">' + (fin.isSettled ? "TOTAL" : "RESTE") + '</div>' +
+                '<div style="font-size:16px;font-weight:900;color:' + (fin.isSettled ? "#4ade80" : "#f87171") + ';">' + fmt(fin.isSettled ? fin.total : fin.remaining) + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div style="margin-top:8px;padding:8px 10px;border-radius:12px;background:#070b14;font-size:12px;color:#cbd5e1;">' + partsTxt + '</div>' +
+            '<div style="margin-top:8px;display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:#94a3b8;">' +
+              '<span>Total : <strong style="color:#fff;">' + fmt(fin.total) + '</strong>' + (hasVoice ? ' • <span style="color:#fbbf24;">Audio</span>' : '') + '</span>' +
+              '<span style="color:#fb923c;">OUVRIR FICHE</span>' +
+            '</div>' +
+          '</div>';
+        }).join("");
+
+        container.querySelectorAll("[data-open-id]").forEach(function (card) {
+          card.addEventListener("click", function () {
+            openDetail(card.getAttribute("data-open-id"));
+          });
+        });
+      }
+
+      function updateBilan() {
+        var credits = 0;
+        var paid = 0;
+        var pending = 0;
+        motos.forEach(function (m) {
+          var fin = calcFinances(m);
+          credits += fin.remaining;
+          paid += fin.paid;
+          if (!fin.isSettled) pending++;
+        });
+        document.getElementById("bilan-total-credits").textContent = fmt(credits);
+        document.getElementById("bilan-count-pending").textContent = pending + " moto(s) en attente";
+        document.getElementById("bilan-total-paid").textContent = fmt(paid);
+        document.getElementById("bilan-count-total").textContent = motos.length + " facture(s) enregistrée(s)";
+      }
+
+      function openDetail(id) {
+        selectedMotoId = id;
+        deleteConfirmed = false;
+        var m = motos.find(function (x) { return x.id === id; });
+        if (!m) return;
+        renderDetailModal(m);
+        document.getElementById("detail-modal").classList.remove("hidden");
+      }
+
+      function renderDetailModal(m) {
+        var fin = calcFinances(m);
+        var badge = document.getElementById("modal-badge");
+        badge.style.background = fin.isSettled ? "#16a34a" : "#dc2626";
+        badge.textContent = fin.isSettled ? "PAYÉ / RÉCUPÉRÉE" : "À PAYER / À RÉCUPÉRER";
+
+        document.getElementById("modal-client-title").textContent = m.clientName;
+        document.getElementById("modal-moto-subtitle").textContent = m.motoModel + (m.clientPhone ? " • " + m.clientPhone : "");
+
+        document.getElementById("modal-parts-list").innerHTML = (m.parts || []).map(function (p) {
+          return '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #334155;font-size:13px;font-weight:700;"><span>' + p.name + '</span><strong style="color:#fb923c;">' + fmt(p.price) + '</strong></div>';
+        }).join("");
+
+        document.getElementById("modal-total-amount").textContent = fmt(fin.total);
+        document.getElementById("modal-paid-amount").textContent = fmt(fin.paid);
+        document.getElementById("modal-remaining-amount").textContent = fmt(fin.remaining);
+
+        var audioSec = document.getElementById("modal-audio-section");
+        var audioPlayer = document.getElementById("modal-audio-player");
+        if (m.audioNote) {
+          audioSec.classList.remove("hidden");
+          audioPlayer.src = m.audioNote;
+        } else {
+          audioSec.classList.add("hidden");
+          audioPlayer.removeAttribute("src");
+        }
+
+        var fieldBox = document.getElementById("modal-field-audios-box");
+        var fieldList = document.getElementById("modal-field-audios-list");
+        var keys = m.fieldAudios ? Object.keys(m.fieldAudios).filter(function (k) { return m.fieldAudios[k]; }) : [];
+        if (keys.length > 0) {
+          fieldBox.classList.remove("hidden");
+          fieldList.innerHTML = keys.map(function (k) {
+            return '<div style="background:#070b14;padding:8px;border-radius:10px;margin-bottom:6px;"><div style="font-size:11px;font-weight:800;color:#cbd5e1;margin-bottom:4px;">' + (FIELD_LABELS[k] || k) + '</div><audio controls src="' + m.fieldAudios[k] + '" style="width:100%;height:38px;"></audio></div>';
+          }).join("");
+        } else {
+          fieldBox.classList.add("hidden");
+          fieldList.innerHTML = "";
+        }
+
+        document.getElementById("modal-settle-section").classList.toggle("hidden", fin.isSettled);
+        document.getElementById("modal-partial-input").value = "";
+
+        var delBtn = document.getElementById("btn-delete-fiche");
+        delBtn.textContent = "Supprimer cette fiche";
+        delBtn.style.background = "rgba(220, 38, 38, 0.22)";
+        delBtn.style.color = "#fca5a5";
+      }
+
+      function closeDetail() {
+        stopPlayback();
+        var ap = document.getElementById("modal-audio-player");
+        if (ap) ap.pause();
+        selectedMotoId = null;
+        document.getElementById("detail-modal").classList.add("hidden");
+      }
+
+      function buildWaMessage(clientName, motoModel, parts, paidRaw) {
+        var total = (parts || []).reduce(function (s, p) { return s + (Number(p.price) || 0); }, 0);
+        var paid = Math.min(total, Math.max(0, Number(paidRaw) || 0));
+        var remaining = Math.max(0, total - paid);
+        var contact = currentPhoneFormatted || "07 11 40 91 29";
+
+        var lines = [
+          "*ATELIER COACH ALEXIS 777*",
+          "Contact : " + contact,
+          "----------------------",
+          "*Client :* " + clientName,
+          "*Engin :* " + motoModel,
+          "",
+          "*Pièces / Travaux :*"
+        ];
+        (parts || []).forEach(function (p) {
+          lines.push("• " + p.name + " : " + fmt(p.price));
+        });
+        lines.push("");
+        lines.push("*TOTAL : " + fmt(total) + "*");
+        lines.push("Avance payée : " + fmt(paid));
+        lines.push("*RESTE À PAYER : " + fmt(remaining) + "*");
+        lines.push("----------------------");
+        lines.push("Merci pour votre confiance !");
+        return lines.join("\n");
+      }
+
+      function openWaConfirm(phoneRaw, messageText) {
+        var digits = normalizeWaPhone(phoneRaw);
+        if (!digits || digits.length < 8) {
+          toast("Entrez le numéro WhatsApp du client avant de confirmer.", "error");
+          return;
+        }
+        pendingWhatsApp = { digits: digits, messageText: messageText };
+        document.getElementById("wa-confirm-summary").textContent = "Destinataire WhatsApp : +" + digits + "\n\n" + messageText;
+        document.getElementById("whatsapp-confirm-modal").classList.remove("hidden");
+      }
+
+      function closeWaConfirm() {
+        pendingWhatsApp = null;
+        document.getElementById("whatsapp-confirm-modal").classList.add("hidden");
+      }
+
+      // Branchement de tous les boutons
+      document.getElementById("btn-login-submit").addEventListener("click", handleLogin);
+      document.getElementById("login-pin-input").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") handleLogin();
+      });
+      document.getElementById("btn-logout").addEventListener("click", logout);
+
+      document.getElementById("btn-install-pwa").addEventListener("click", function () {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function () {
+          deferredPrompt = null;
+          document.getElementById("btn-install-pwa").classList.add("hidden");
+        });
+      });
+
+      document.getElementById("nav-motos").addEventListener("click", function () { switchTab("motos"); });
+      document.getElementById("nav-new").addEventListener("click", function () { switchTab("new"); });
+      document.getElementById("nav-bilan").addEventListener("click", function () { switchTab("bilan"); });
+
+      document.getElementById("search-input").addEventListener("input", renderMotosList);
+      document.getElementById("filter-pending").addEventListener("click", function () { setFilter("pending"); });
+      document.getElementById("filter-all").addEventListener("click", function () { setFilter("all"); });
+
+      document.querySelectorAll("[data-moto]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          document.getElementById("input-moto-model").value = b.getAttribute("data-moto");
+        });
+      });
+
+      document.getElementById("btn-add-part").addEventListener("click", addPart);
+      document.getElementById("input-advance-paid").addEventListener("input", updateDraftSummary);
+      document.getElementById("btn-full-paid").addEventListener("click", function () {
+        var total = draftParts.reduce(function (s, p) { return s + (Number(p.price) || 0); }, 0);
+        document.getElementById("input-advance-paid").value = String(total);
+        updateDraftSummary();
+      });
+
+      document.getElementById("btn-record-draft-audio").addEventListener("click", function () { toggleRecording("draft"); });
+      document.getElementById("btn-clear-draft-audio").addEventListener("click", function () {
+        draftAudioDataUrl = "";
+        syncDraftAudio();
+        toast("Audio effacé.", "info");
+      });
+
+      FIELD_KEYS.forEach(function (key) {
+        var recBtn = document.getElementById("btn-rec-" + key);
+        var playBtn = document.getElementById("btn-play-" + key);
+        if (recBtn) recBtn.addEventListener("click", function () { toggleRecording({ kind: "field", key: key }); });
+        if (playBtn) playBtn.addEventListener("click", function () { playFieldVoice(key); });
+      });
+
+      document.getElementById("btn-save-moto").addEventListener("click", saveMoto);
+
+      document.getElementById("btn-draft-whatsapp").addEventListener("click", function () {
+        var cName = (document.getElementById("input-client-name").value || "").trim() || "Client";
+        var cPhone = (document.getElementById("input-client-phone").value || "").trim();
+        var mModel = (document.getElementById("input-moto-model").value || "").trim() || "Moto";
+        var paid = Math.max(0, parseInt(document.getElementById("input-advance-paid").value, 10) || 0);
+        if (draftParts.length === 0) {
+          toast("Ajoutez au moins une pièce avant l'envoi WhatsApp.", "error");
+          return;
+        }
+        openWaConfirm(cPhone, buildWaMessage(cName, mModel, draftParts, paid));
+      });
+
+      document.getElementById("btn-close-wa-modal").addEventListener("click", closeWaConfirm);
+      document.getElementById("btn-cancel-wa").addEventListener("click", closeWaConfirm);
+      document.getElementById("btn-confirm-wa").addEventListener("click", function () {
+        if (!pendingWhatsApp) return;
+        var url = "https://wa.me/" + pendingWhatsApp.digits + "?text=" + encodeURIComponent(pendingWhatsApp.messageText);
+        closeWaConfirm();
+        window.open(url, "_blank");
+      });
+
+      document.getElementById("btn-close-detail").addEventListener("click", closeDetail);
+      document.getElementById("btn-settle-full").addEventListener("click", function () {
+        var m = motos.find(function (x) { return x.id === selectedMotoId; });
+        if (!m) return;
+        var fin = calcFinances(m);
+        m.paidAmount = fin.total;
+        m.pickedUp = true;
+        saveMotos();
+        toast("Facture soldée et moto marquée récupérée !", "success");
+      });
+
+      document.getElementById("btn-add-partial").addEventListener("click", function () {
+        var m = motos.find(function (x) { return x.id === selectedMotoId; });
+        if (!m) return;
+        var addVal = parseInt(document.getElementById("modal-partial-input").value, 10);
+        if (isNaN(addVal) || addVal <= 0) {
+          toast("Entrez un montant d'avance valide.", "error");
+          return;
+        }
+        var fin = calcFinances(m);
+        m.paidAmount = Math.min(fin.total, fin.paid + addVal);
+        m.pickedUp = m.paidAmount >= fin.total;
+        saveMotos();
+        toast("Avance de " + fmt(addVal) + " enregistrée !", "success");
+      });
+
+      document.getElementById("btn-modal-whatsapp").addEventListener("click", function () {
+        var m = motos.find(function (x) { return x.id === selectedMotoId; });
+        if (!m) return;
+        openWaConfirm(m.clientPhone || "", buildWaMessage(m.clientName, m.motoModel, m.parts || [], m.paidAmount || 0));
+      });
+
+      document.getElementById("btn-delete-fiche").addEventListener("click", function () {
+        if (!deleteConfirmed) {
+          deleteConfirmed = true;
+          var btn = document.getElementById("btn-delete-fiche");
+          btn.textContent = "Appuyez encore pour confirmer la suppression";
+          btn.style.background = "#dc2626";
+          btn.style.color = "#ffffff";
+          return;
+        }
+        motos = motos.filter(function (x) { return x.id !== selectedMotoId; });
+        saveMotos();
+        closeDetail();
+        toast("Fiche supprimée.", "info");
+      });
+    })();
+  </script>
+</body>
+</html>

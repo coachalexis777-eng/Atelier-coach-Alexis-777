@@ -103,8 +103,12 @@
                     <div class="flex gap-2">
                         <input type="tel" id="login-phone-input" value="07 11 40 91 29" placeholder="Ex: 07 11 40 91 29" inputmode="tel"
                             class="flex-1 min-w-0 min-h-[58px] px-4 rounded-2xl bg-atelier-950 border-2 border-atelier-700 focus:border-orange-500 focus:outline-none text-xl font-extrabold tracking-wider text-white">
+                        <button type="button" onclick="lireChampVocal('login-phone-input')" title="Relire le numéro à voix haute"
+                            class="min-w-[52px] min-h-[58px] rounded-2xl bg-blue-600/20 border-2 border-blue-500/40 text-blue-300 flex items-center justify-center text-lg shrink-0 active:scale-95">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </button>
                         <button type="button" onclick="dictatePhoneLogin()" title="Dicter mon numéro"
-                            class="min-w-[58px] min-h-[58px] rounded-2xl bg-atelier-700 hover:bg-orange-500 hover:text-atelier-950 text-white flex items-center justify-center text-xl shrink-0 transition active:scale-95">
+                            class="min-w-[54px] min-h-[58px] rounded-2xl bg-atelier-700 hover:bg-orange-500 hover:text-atelier-950 text-white flex items-center justify-center text-xl shrink-0 transition active:scale-95">
                             <i class="fa-solid fa-microphone"></i>
                         </button>
                     </div>
@@ -198,18 +202,22 @@
             <!-- ============================================================= -->
             <section id="tab-motos" class="space-y-4">
 
-                <!-- Recherche + Bouton Micro -->
+                <!-- Recherche + Lecture Vocale + Bouton Micro -->
                 <div class="flex items-center gap-2">
                     <div class="relative flex-1 min-w-0">
                         <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-lg"></i>
-                        <input type="text" id="search-input" oninput="renderMotosList()" placeholder="Nom client, moto ou pièce..."
+                        <input type="text" id="search-input" oninput="renderMotosList()" placeholder="Nom client, téléphone, moto ou pièce..."
                             class="w-full min-h-[58px] pl-11 pr-10 rounded-2xl bg-atelier-800 border-2 border-atelier-700 focus:border-orange-500 focus:outline-none text-base font-bold text-white placeholder-slate-400">
                         <button id="btn-clear-search" type="button" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 p-1">
                             <i class="fa-solid fa-circle-xmark text-xl"></i>
                         </button>
                     </div>
+                    <button type="button" onclick="lireChampVocal('search-input')" title="Lire la recherche à voix haute"
+                        class="min-w-[50px] min-h-[58px] rounded-2xl bg-blue-600/20 border-2 border-blue-500/40 text-blue-300 flex items-center justify-center text-lg shrink-0 active:scale-95 transition">
+                        <i class="fa-solid fa-volume-high"></i>
+                    </button>
                     <button id="btn-voice-search" type="button" onclick="startVoiceSearch()"
-                        class="min-w-[64px] min-h-[58px] rounded-2xl bg-orange-500 hover:bg-orange-400 text-atelier-950 font-black flex flex-col items-center justify-center shadow-lg shrink-0 active:scale-95 transition">
+                        class="min-w-[60px] min-h-[58px] rounded-2xl bg-orange-500 hover:bg-orange-400 text-atelier-950 font-black flex flex-col items-center justify-center shadow-lg shrink-0 active:scale-95 transition">
                         <i class="fa-solid fa-microphone text-xl"></i>
                         <span class="text-[10px] font-black uppercase">Dire</span>
                     </button>
@@ -278,8 +286,12 @@
                         <div class="flex gap-2">
                             <input type="text" id="input-client-name" placeholder="Ex: Moussa Koné"
                                 class="flex-1 min-w-0 min-h-[56px] px-4 rounded-2xl bg-atelier-950 border-2 border-atelier-700 focus:border-orange-500 focus:outline-none text-lg font-bold text-white">
+                            <button type="button" onclick="lireChampVocal('input-client-name')" title="Relire le nom à voix haute"
+                                class="min-w-[50px] min-h-[56px] rounded-2xl bg-blue-600/20 border-2 border-blue-500/40 text-blue-300 flex items-center justify-center text-lg shrink-0 active:scale-95">
+                                <i class="fa-solid fa-volume-high"></i>
+                            </button>
                             <button type="button" onclick="dictateSingleField('input-client-name', 'text')" title="Dicter le nom"
-                                class="min-w-[56px] min-h-[56px] rounded-2xl bg-orange-500/20 border-2 border-orange-500 text-orange-400 flex items-center justify-center text-xl shrink-0 active:scale-95">
+                                class="min-w-[54px] min-h-[56px] rounded-2xl bg-orange-500/20 border-2 border-orange-500 text-orange-400 flex items-center justify-center text-xl shrink-0 active:scale-95">
                                 <i class="fa-solid fa-microphone"></i>
                             </button>
                         </div>
@@ -291,8 +303,12 @@
                         <div class="flex gap-2">
                             <input type="tel" id="input-client-phone" placeholder="Ex: 07 08 09 10 11" inputmode="tel"
                                 class="flex-1 min-w-0 min-h-[56px] px-4 rounded-2xl bg-atelier-950 border-2 border-atelier-700 focus:border-orange-500 focus:outline-none text-lg font-bold text-white">
+                            <button type="button" onclick="lireChampVocal('input-client-phone')" title="Relire le téléphone à voix haute"
+                                class="min-w-[50px] min-h-[56px] rounded-2xl bg-blue-600/20 border-2 border-blue-500/40 text-blue-300 flex items-center justify-center text-lg shrink-0 active:scale-95">
+                                <i class="fa-solid fa-volume-high"></i>
+                            </button>
                             <button type="button" onclick="dictateSingleField('input-client-phone', 'phone')" title="Dicter le téléphone"
-                                class="min-w-[56px] min-h-[56px] rounded-2xl bg-atelier-700 text-white flex items-center justify-center text-xl shrink-0 active:scale-95">
+                                class="min-w-[54px] min-h-[56px] rounded-2xl bg-atelier-700 text-white flex items-center justify-center text-xl shrink-0 active:scale-95">
                                 <i class="fa-solid fa-microphone"></i>
                             </button>
                         </div>
@@ -304,8 +320,12 @@
                         <div class="flex gap-2 mb-2.5">
                             <input type="text" id="input-moto-model" placeholder="Ex: Apsonic 150cc"
                                 class="flex-1 min-w-0 min-h-[56px] px-4 rounded-2xl bg-atelier-950 border-2 border-atelier-700 focus:border-orange-500 focus:outline-none text-lg font-bold text-white">
+                            <button type="button" onclick="lireChampVocal('input-moto-model')" title="Relire la moto à voix haute"
+                                class="min-w-[50px] min-h-[56px] rounded-2xl bg-blue-600/20 border-2 border-blue-500/40 text-blue-300 flex items-center justify-center text-lg shrink-0 active:scale-95">
+                                <i class="fa-solid fa-volume-high"></i>
+                            </button>
                             <button type="button" onclick="dictateSingleField('input-moto-model', 'text')" title="Dicter le modèle"
-                                class="min-w-[56px] min-h-[56px] rounded-2xl bg-orange-500/20 border-2 border-orange-500 text-orange-400 flex items-center justify-center text-xl shrink-0 active:scale-95">
+                                class="min-w-[54px] min-h-[56px] rounded-2xl bg-orange-500/20 border-2 border-orange-500 text-orange-400 flex items-center justify-center text-xl shrink-0 active:scale-95">
                                 <i class="fa-solid fa-microphone"></i>
                             </button>
                         </div>
@@ -341,10 +361,14 @@
                     <div class="flex gap-2">
                         <input type="text" id="input-part-name" placeholder="Pièce (ex: Kit chaîne)"
                             class="flex-1 min-w-0 min-h-[56px] px-3.5 rounded-2xl bg-atelier-950 border-2 border-atelier-700 focus:border-orange-500 focus:outline-none text-base font-bold text-white">
+                        <button type="button" onclick="lireChampVocal('input-part-name')" title="Relire la pièce à voix haute"
+                            class="min-w-[46px] min-h-[56px] rounded-2xl bg-blue-600/20 border-2 border-blue-500/40 text-blue-300 flex items-center justify-center text-base shrink-0 active:scale-95">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </button>
                         <input type="number" id="input-part-price" placeholder="FCFA" inputmode="numeric"
-                            class="w-28 sm:w-32 min-h-[56px] px-3 rounded-2xl bg-atelier-950 border-2 border-atelier-700 focus:border-orange-500 focus:outline-none text-base font-extrabold text-orange-400">
+                            class="w-24 sm:w-28 min-h-[56px] px-3 rounded-2xl bg-atelier-950 border-2 border-atelier-700 focus:border-orange-500 focus:outline-none text-base font-extrabold text-orange-400">
                         <button type="button" onclick="addManualPart()" title="Ajouter la pièce"
-                            class="min-w-[56px] min-h-[56px] rounded-2xl bg-orange-500 hover:bg-orange-400 text-atelier-950 font-black text-xl flex items-center justify-center shrink-0 shadow active:scale-95">
+                            class="min-w-[52px] min-h-[56px] rounded-2xl bg-orange-500 hover:bg-orange-400 text-atelier-950 font-black text-xl flex items-center justify-center shrink-0 shadow active:scale-95">
                             <i class="fa-solid fa-plus"></i>
                         </button>
                     </div>
@@ -413,7 +437,7 @@
                     </div>
                 </div>
 
-                <!-- ÉTAPE 3 : AVANCE / CRÉDIT -->
+                <!-- ÉTAPE 3 : AVANCE / CRÉDIT & NOTE AUDIO RÉÉCOUTABLE -->
                 <div class="bg-atelier-800 border-2 border-atelier-700 rounded-3xl p-4 space-y-3">
                     <div class="flex items-center gap-2 text-orange-400 font-black text-base uppercase">
                         <span class="w-7 h-7 rounded-full bg-orange-500 text-atelier-950 flex items-center justify-center text-sm">3</span>
@@ -425,8 +449,12 @@
                     <div class="flex gap-2">
                         <input type="number" id="input-advance-paid" value="0" oninput="updateDraftSummary()" inputmode="numeric"
                             class="flex-1 min-w-0 min-h-[58px] px-4 rounded-2xl bg-atelier-950 border-2 border-atelier-700 focus:border-green-500 focus:outline-none text-xl font-black text-emerald-400">
+                        <button type="button" onclick="lireMontantAvanceVocal()" title="Lire l'avance et le reste à voix haute"
+                            class="min-w-[48px] min-h-[58px] rounded-2xl bg-blue-600/20 border-2 border-blue-500/40 text-blue-300 flex items-center justify-center text-lg shrink-0">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </button>
                         <button type="button" onclick="dictateSingleField('input-advance-paid', 'number')" title="Dicter l'avance"
-                            class="min-w-[54px] min-h-[58px] rounded-2xl bg-atelier-700 text-white flex items-center justify-center text-xl shrink-0">
+                            class="min-w-[50px] min-h-[58px] rounded-2xl bg-atelier-700 text-white flex items-center justify-center text-xl shrink-0">
                             <i class="fa-solid fa-microphone"></i>
                         </button>
                         <button type="button" onclick="setDraftFullPaid()"
@@ -437,6 +465,27 @@
                     <div class="flex justify-between items-center pt-1 text-base font-extrabold">
                         <span class="text-slate-300">Reste à payer (Crédit) :</span>
                         <span id="draft-remaining-display" class="text-red-400 text-xl">0 FCFA</span>
+                    </div>
+
+                    <!-- Enregistrement audio persistant réécoutable sur l'avance / crédit -->
+                    <div class="pt-3 border-t border-atelier-700 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold uppercase text-amber-400 flex items-center gap-1.5">
+                                <i class="fa-solid fa-record-vinyl"></i> Note audio avance / crédit (réécoutable)
+                            </span>
+                            <span id="draft-audio-status" class="text-xs font-bold text-slate-400">Aucun audio</span>
+                        </div>
+                        <div class="flex gap-2">
+                            <button id="btn-record-draft-audio" type="button" onclick="toggleDraftAudioRecording()"
+                                class="flex-1 min-h-[50px] px-3 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow active:scale-95 transition">
+                                <i class="fa-solid fa-microphone"></i>
+                                <span>Enregistrer audio avance/crédit</span>
+                            </button>
+                            <button id="btn-clear-draft-audio" type="button" onclick="clearDraftAudio()" class="hidden px-3.5 min-h-[50px] rounded-2xl bg-atelier-950 border border-red-500/40 text-red-400 font-black text-xs">
+                                Effacer
+                            </button>
+                        </div>
+                        <audio id="draft-audio-player" controls class="hidden w-full h-11 rounded-xl"></audio>
                     </div>
                 </div>
 
@@ -628,6 +677,28 @@
                     </div>
                 </div>
 
+                <!-- Audio persistant lié au dossier / avance / crédit -->
+                <div id="modal-audio-section" class="bg-atelier-800 border border-amber-500/40 rounded-2xl p-4 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-black uppercase text-amber-400 flex items-center gap-1.5">
+                            <i class="fa-solid fa-record-vinyl"></i> Note audio avance / crédit (dossier)
+                        </span>
+                        <span id="modal-audio-status" class="text-xs font-bold text-slate-400">Aucun audio</span>
+                    </div>
+                    <div class="flex gap-2">
+                        <button id="btn-record-modal-audio" type="button" onclick="toggleModalAudioRecording()"
+                            class="flex-1 min-h-[48px] px-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-black text-xs flex items-center justify-center gap-2 active:scale-95 transition">
+                            <i class="fa-solid fa-microphone"></i>
+                            <span>Enregistrer / Remplacer audio</span>
+                        </button>
+                        <button id="btn-delete-modal-audio" type="button" onclick="deleteModalAudio()"
+                            class="hidden px-3 min-h-[48px] rounded-xl bg-atelier-950 border border-red-500/40 text-red-400 font-black text-xs">
+                            Supprimer
+                        </button>
+                    </div>
+                    <audio id="modal-audio-player" controls class="hidden w-full h-11 rounded-xl"></audio>
+                </div>
+
                 <!-- Encaissement / Récupération -->
                 <div id="modal-settle-section" class="bg-emerald-950/50 border-2 border-emerald-600/50 rounded-2xl p-4 space-y-3">
                     <div class="font-black text-sm uppercase text-emerald-400">
@@ -733,11 +804,11 @@
                 <!-- 5. Conseil Photos & Espace de Stockage -->
                 <div class="bg-atelier-800 border border-amber-500/40 rounded-2xl p-4 space-y-2">
                     <div class="font-black text-amber-400 uppercase text-xs tracking-wider">
-                        5. Photos : Compression auto & Espace de stockage
+                        5. Photos, Audio & Espace de Stockage
                     </div>
                     <p>
                         Chaque photo prise ou choisie est <strong>compressée automatiquement</strong> (largeur max ~800 px, qualité JPEG ~72 %) pour s'enregistrer vite et garder l'application légère.
-                        Toutefois, si vous gardez beaucoup de photos en stockage local ou en synchronisation cloud, cela peut prendre plus d'espace : gardez surtout les photos utiles (état de la moto à l'arrivée et pièces remplacées).
+                        Les notes audio et photos enregistrées dans les dossiers restent accessibles sur l'appareil même après fermeture : gardez surtout les enregistrements utiles pour éviter de saturer la mémoire du téléphone.
                     </p>
                 </div>
 
@@ -863,9 +934,15 @@
         let listFilter = "pending"; // 'pending' | 'all'
         let draftParts = [];
         let draftPhotos = []; // { id, dataUrl, tag: 'arrivee' | 'pieces', label, createdAt }
+        let draftAudioDataUrl = ""; // Audio base64 persistant lié au brouillon avance/crédit
         let currentPhotoTag = "arrivee"; // 'arrivee' | 'pieces'
         let selectedMotoId = null;
         let deleteStepConfirmed = false;
+
+        // État enregistrement audio MediaRecorder
+        let mediaRecorderInstance = null;
+        let audioChunks = [];
+        let activeAudioTarget = null; // 'draft' | 'modal'
 
         // Clé de secours locale (uniquement en cas d'absence/échec de configuration Firebase)
         function getFallbackStorageKey(phoneDigits) {
@@ -889,6 +966,7 @@
                 localStorage.setItem(getFallbackStorageKey(phoneDigits), JSON.stringify(items));
             } catch (err) {
                 console.warn("Écriture secours local impossible :", err);
+                showToast("Mémoire locale pleine : supprimez d'anciennes photos ou audios.", "error");
             }
         }
 
@@ -971,7 +1049,6 @@
             }
 
             try {
-                // Vérification simple d'un code PIN associé au numéro si déjà enregistré en secours local
                 const pinStorageKey = `alexis777_pin_${digits}`;
                 let savedPin = null;
                 try {
@@ -1014,7 +1091,6 @@
                 unsubscribeMotos = null;
             }
 
-            // Charger d'abord les données locales de secours pour un affichage instantané
             motosList = readFallbackMotos(workshopPhoneDigits);
             motosList.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
 
@@ -1023,7 +1099,6 @@
             updateSyncBadgeUI();
             refreshAllViews();
 
-            // S'abonner en temps réel à Firestore si disponible
             if (isCloudMode && db && firebaseUser) {
                 try {
                     const colName = `motos_${workshopPhoneDigits}`;
@@ -1157,9 +1232,12 @@
                 if (listFilter === "pending" && fin.isSettled) return false;
                 if (!query) return true;
                 const inClient = (m.clientName || "").toLowerCase().includes(query);
+                const inPhone = (m.clientPhone || "").toLowerCase().includes(query);
                 const inMoto = (m.motoModel || "").toLowerCase().includes(query);
                 const inParts = (m.parts || []).some(p => (p.name || "").toLowerCase().includes(query));
-                return inClient || inMoto || inParts;
+                const statusWord = fin.isSettled ? "payé récupérée soldé" : "crédit avance attente";
+                const inStatus = statusWord.includes(query);
+                return inClient || inPhone || inMoto || inParts || inStatus;
             });
 
             if (filtered.length === 0) {
@@ -1177,6 +1255,7 @@
                 const fin = calcMotoFinances(moto);
                 const partsSummary = (moto.parts || []).map(p => `${p.name} (${Number(p.price || 0).toLocaleString("fr-FR")} F)`).join(" • ");
                 const photos = Array.isArray(moto.photos) ? moto.photos : [];
+                const hasAudio = Boolean(moto.audioNote);
 
                 const badgeHTML = fin.isSettled
                     ? `<span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-black uppercase">✅ Payé / Récupérée</span>`
@@ -1186,7 +1265,6 @@
                     ? "border-emerald-600/40"
                     : "border-l-8 border-l-red-600 border-atelier-700";
 
-                // Miniatures cliquables directement sur la carte moto
                 const photoThumbsHTML = photos.length > 0
                     ? `<div onclick="event.stopPropagation()" class="flex items-center gap-2 overflow-x-auto pb-1">
                         ${photos.map((ph, idx) => `
@@ -1232,6 +1310,7 @@
                             <span class="text-xs font-bold text-slate-400 truncate">
                                 Total : <strong class="text-white">${formatFCFA(fin.total)}</strong>
                                 ${photos.length > 0 ? `<span class="ml-2 text-orange-400"><i class="fa-solid fa-camera"></i> ${photos.length}</span>` : ""}
+                                ${hasAudio ? `<span class="ml-2 text-amber-400"><i class="fa-solid fa-record-vinyl"></i> Audio</span>` : ""}
                             </span>
                             <span class="px-3.5 py-2 rounded-xl bg-blue-600 text-white font-black text-xs uppercase flex items-center gap-1.5 shrink-0">
                                 <i class="fa-solid fa-volume-high"></i> Ouvrir & Lire
@@ -1286,7 +1365,6 @@
             }
         };
 
-        // Compression automatique sur canvas (largeur max ~800px, qualité JPEG ~0.72)
         function compressImageFile(file, maxWidth = 800, quality = 0.72) {
             return new Promise((resolve, reject) => {
                 if (!file || !file.type.startsWith("image/")) {
@@ -1448,6 +1526,156 @@
         };
 
         // ---------------------------------------------------------------------
+        // 4C. ENREGISTREMENT AUDIO PERSISTANT (AVANCE / CRÉDIT)
+        // ---------------------------------------------------------------------
+        function syncDraftAudioUI() {
+            const player = document.getElementById("draft-audio-player");
+            const statusEl = document.getElementById("draft-audio-status");
+            const clearBtn = document.getElementById("btn-clear-draft-audio");
+            if (!player || !statusEl || !clearBtn) return;
+
+            if (draftAudioDataUrl) {
+                player.src = draftAudioDataUrl;
+                player.classList.remove("hidden");
+                statusEl.textContent = "Audio prêt (réécoutable)";
+                statusEl.className = "text-xs font-bold text-emerald-400";
+                clearBtn.classList.remove("hidden");
+            } else {
+                player.pause();
+                player.removeAttribute("src");
+                player.load();
+                player.classList.add("hidden");
+                statusEl.textContent = "Aucun audio";
+                statusEl.className = "text-xs font-bold text-slate-400";
+                clearBtn.classList.add("hidden");
+            }
+        }
+
+        function syncModalAudioUI(moto) {
+            const player = document.getElementById("modal-audio-player");
+            const statusEl = document.getElementById("modal-audio-status");
+            const delBtn = document.getElementById("btn-delete-modal-audio");
+            if (!player || !statusEl || !delBtn) return;
+
+            const audioSrc = moto && moto.audioNote ? moto.audioNote : "";
+            if (audioSrc) {
+                player.src = audioSrc;
+                player.classList.remove("hidden");
+                statusEl.textContent = "Audio enregistré";
+                statusEl.className = "text-xs font-bold text-emerald-400";
+                delBtn.classList.remove("hidden");
+            } else {
+                player.pause();
+                player.removeAttribute("src");
+                player.load();
+                player.classList.add("hidden");
+                statusEl.textContent = "Aucun audio";
+                statusEl.className = "text-xs font-bold text-slate-400";
+                delBtn.classList.add("hidden");
+            }
+        }
+
+        function blobToBase64DataUrl(blob) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error("Lecture audio impossible"));
+                reader.onloadend = () => resolve(reader.result);
+                reader.readAsDataURL(blob);
+            });
+        }
+
+        async function toggleAudioRecordingFor(target) {
+            const btnId = target === "modal" ? "btn-record-modal-audio" : "btn-record-draft-audio";
+            const btn = document.getElementById(btnId);
+
+            // Arrêter l'enregistrement en cours si déjà actif
+            if (mediaRecorderInstance && mediaRecorderInstance.state === "recording") {
+                mediaRecorderInstance.stop();
+                return;
+            }
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+                showToast("Enregistrement audio non supporté sur ce navigateur.", "error");
+                return;
+            }
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                audioChunks = [];
+                activeAudioTarget = target;
+
+                const mimeType = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "";
+                mediaRecorderInstance = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+
+                mediaRecorderInstance.ondataavailable = (ev) => {
+                    if (ev.data && ev.data.size > 0) {
+                        audioChunks.push(ev.data);
+                    }
+                };
+
+                mediaRecorderInstance.onstop = async () => {
+                    stream.getTracks().forEach(t => t.stop());
+                    if (btn) {
+                        btn.classList.remove("mic-active");
+                        btn.innerHTML = target === "modal"
+                            ? `<i class="fa-solid fa-microphone"></i> <span>Enregistrer / Remplacer audio</span>`
+                            : `<i class="fa-solid fa-microphone"></i> <span>Enregistrer audio avance/crédit</span>`;
+                    }
+
+                    const finalBlob = new Blob(audioChunks, { type: mediaRecorderInstance.mimeType || "audio/webm" });
+                    audioChunks = [];
+                    if (finalBlob.size === 0) return;
+
+                    try {
+                        const base64Audio = await blobToBase64DataUrl(finalBlob);
+                        if (activeAudioTarget === "draft") {
+                            draftAudioDataUrl = base64Audio;
+                            syncDraftAudioUI();
+                            showToast("Note audio enregistrée pour l'avance / crédit.", "success");
+                        } else if (activeAudioTarget === "modal" && selectedMotoId) {
+                            await persistMotoUpdate(selectedMotoId, { audioNote: base64Audio });
+                            showToast("Note audio sauvegardée dans la fiche.", "success");
+                        }
+                    } catch (err) {
+                        console.warn("Erreur conversion audio :", err);
+                        showToast("Impossible de sauvegarder l'audio.", "error");
+                    }
+                    activeAudioTarget = null;
+                };
+
+                mediaRecorderInstance.start();
+                if (btn) {
+                    btn.classList.add("mic-active");
+                    btn.innerHTML = `<i class="fa-solid fa-stop"></i> <span>Arrêter l'enregistrement</span>`;
+                }
+                showToast("Enregistrement en cours... Appuyez pour arrêter.", "info");
+            } catch (err) {
+                console.warn("Accès micro refusé :", err);
+                showToast("Autorisez le microphone pour enregistrer l'audio.", "error");
+            }
+        }
+
+        window.toggleDraftAudioRecording = function() {
+            toggleAudioRecordingFor("draft");
+        };
+
+        window.clearDraftAudio = function() {
+            draftAudioDataUrl = "";
+            syncDraftAudioUI();
+            showToast("Note audio du brouillon effacée.", "info");
+        };
+
+        window.toggleModalAudioRecording = function() {
+            toggleAudioRecordingFor("modal");
+        };
+
+        window.deleteModalAudio = async function() {
+            if (!selectedMotoId) return;
+            await persistMotoUpdate(selectedMotoId, { audioNote: "" });
+            showToast("Note audio supprimée de la fiche.", "info");
+        };
+
+        // ---------------------------------------------------------------------
         // 5. ONGLET 2 : NOUVELLE MOTO & ENREGISTREMENT (CLOUD + SECOURS LOCAL)
         // ---------------------------------------------------------------------
         window.pickMoto = function(model) {
@@ -1557,6 +1785,7 @@
                 motoModel,
                 parts: [...draftParts],
                 photos: [...draftPhotos],
+                audioNote: draftAudioDataUrl || "",
                 paidAmount: safePaid,
                 pickedUp: isSettled,
                 createdAt: new Date().toISOString()
@@ -1584,8 +1813,10 @@
                 document.getElementById("voice-feedback-box").classList.add("hidden");
                 draftParts = [];
                 draftPhotos = [];
+                draftAudioDataUrl = "";
                 renderDraftParts();
                 renderDraftPhotos();
+                syncDraftAudioUI();
                 updateDraftSummary();
 
                 showToast(`Enregistré pour ${clientName} !`, "success");
@@ -1621,7 +1852,6 @@
             document.getElementById("bilan-count-total").textContent = `${motosList.length} facture(s) enregistrée(s)`;
         }
 
-        // Helper de mise à jour d'un dossier (Cloud Firestore ou secours local)
         async function persistMotoUpdate(motoId, patchObj) {
             if (isCloudMode && db && firebaseUser) {
                 const colName = `motos_${workshopPhoneDigits}`;
@@ -1670,7 +1900,6 @@
                 </div>
             `).join("");
 
-            // Galerie photos de la fiche dans la modale
             const photos = Array.isArray(moto.photos) ? moto.photos : [];
             const modalPhotoCount = document.getElementById("modal-photos-count");
             const modalPhotoGrid = document.getElementById("modal-photos-grid");
@@ -1699,6 +1928,8 @@
                 }
             }
 
+            syncModalAudioUI(moto);
+
             document.getElementById("modal-total-amount").textContent = formatFCFA(fin.total);
             document.getElementById("modal-paid-amount").textContent = formatFCFA(fin.paid);
             document.getElementById("modal-remaining-amount").textContent = formatFCFA(fin.remaining);
@@ -1721,6 +1952,8 @@
 
         window.closeDetailModal = function() {
             if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+            const mPlayer = document.getElementById("modal-audio-player");
+            if (mPlayer) mPlayer.pause();
             selectedMotoId = null;
             document.getElementById("detail-modal").classList.add("hidden");
         };
@@ -1805,7 +2038,6 @@
             showToast("Fiche supprimée.", "info");
         };
 
-        // Envoi reçu WhatsApp vers le client ou l'atelier (07 11 40 91 29)
         window.sendWhatsAppReceipt = function() {
             const moto = motosList.find(m => m.id === selectedMotoId);
             if (!moto) return;
@@ -1864,6 +2096,23 @@
             utter.rate = 0.95;
             window.speechSynthesis.speak(utter);
         }
+
+        window.lireChampVocal = function(fieldId) {
+            const el = document.getElementById(fieldId);
+            const val = el ? String(el.value || "").trim() : "";
+            if (!val) {
+                showToast("Le champ est vide.", "info");
+                return;
+            }
+            speakText(val);
+        };
+
+        window.lireMontantAvanceVocal = function() {
+            const total = draftParts.reduce((s, p) => s + p.price, 0);
+            const adv = Math.max(0, parseInt(document.getElementById("input-advance-paid").value, 10) || 0);
+            const rem = Math.max(0, total - adv);
+            speakText(`Avance payée : ${adv} francs CFA. Reste à payer : ${rem} francs CFA.`);
+        };
 
         window.speakLoginHelp = function() {
             speakText("Entrez votre numéro de téléphone et un code secret de 4 chiffres, puis appuyez sur Accéder à mon atelier. Vous pourrez ainsi retrouver vos dossiers même si vous changez de téléphone.");

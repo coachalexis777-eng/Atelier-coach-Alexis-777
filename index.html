@@ -4,14 +4,25 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#F97316">
-    <title>Atelier Coach Alexis 777</title>
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Alexis 777">
+    <title>Atelier Coach Alexis 777 — Motos, Voix & Crédits</title>
+
+    <link id="pwa-manifest-link" rel="manifest" href="">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+
     <script>
         tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Chakra Petch', 'sans-serif'],
+                    },
                     colors: {
                         atelier: {
                             950: '#070B14',
@@ -20,13 +31,14 @@
                             700: '#334155',
                             orange: '#F97316',
                             green: '#16A34A',
-                            red: '#DC2626'
+                            red: '#DC2626',
                         }
                     }
                 }
             }
         };
     </script>
+
     <style>
         @keyframes pulse-mic {
             0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.75); }
@@ -37,386 +49,230 @@
             animation: pulse-mic 1.2s infinite;
             background-color: #DC2626 !important;
             color: #FFFFFF !important;
+            border-color: #FCA5A5 !important;
+        }
+        body {
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
         }
     </style>
 </head>
-<body class="bg-atelier-950 text-white min-h-screen flex flex-col">
+<body class="bg-atelier-950 text-white font-sans min-h-screen flex flex-col select-none">
 
-    <div id="toast-box" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md space-y-2 pointer-events-none"></div>
+    <!-- Notifications Toast -->
+    <div id="toast-box" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-md flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- ÉCRAN CONNEXION -->
-    <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4">
-        <div class="w-full max-w-md bg-atelier-800 border-2 border-atelier-700 rounded-3xl p-5 space-y-4 shadow-2xl">
-            <div class="text-center space-y-1">
-                <div class="w-16 h-16 mx-auto rounded-2xl bg-orange-500 text-atelier-950 flex items-center justify-center text-3xl font-black">
-                    <i class="fa-solid fa-motorcycle"></i>
+    <!-- ===================================================================== -->
+    <!-- ÉCRAN 0 : CONNEXION PAR NUMÉRO + CODE PIN (4 CHIFFRES)              -->
+    <!-- ===================================================================== -->
+    <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-b from-atelier-900 to-atelier-950">
+        <div class="w-full max-w-md bg-atelier-800 border-2 border-atelier-700 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5">
+            <div class="text-center space-y-2">
+                <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center text-atelier-950 shadow-xl shadow-orange-500/30">
+                    <i class="fa-solid fa-motorcycle text-4xl"></i>
                 </div>
-                <h1 class="text-2xl font-black">ATELIER <span class="text-orange-500">COACH ALEXIS 777</span></h1>
-                <p class="text-xs text-slate-300">Enregistrement vocal réel & gestion motos / crédits</p>
+                <h1 class="font-display font-bold text-2xl sm:text-3xl tracking-wide text-white pt-1">
+                    ATELIER <span class="text-orange-500">COACH ALEXIS 777</span>
+                </h1>
+                <p class="text-xs sm:text-sm text-slate-300 font-medium">
+                    110cc–200cc • Tricycles • Électriques • Voix Réelle & Crédits
+                </p>
             </div>
 
-            <div>
-                <label for="login-phone-input" class="block text-xs font-extrabold uppercase text-orange-400 mb-1">Numéro de Téléphone</label>
-                <div class="flex gap-2">
-                    <input type="tel" id="login-phone-input" value="07 11 40 91 29" class="flex-1 min-w-0 min-h-[54px] px-3.5 rounded-2xl bg-atelier-950 border-2 border-atelier-700 text-lg font-extrabold">
-                    <button id="btn-rec-loginPhone" type="button" onclick="toggleFieldVoice('loginPhone')" class="min-w-[50px] min-h-[54px] rounded-2xl bg-red-600/25 border-2 border-red-500/50 text-red-300 flex items-center justify-center">
-                        <i class="fa-solid fa-microphone"></i>
-                    </button>
-                    <button id="btn-play-loginPhone" type="button" onclick="playFieldVoice('loginPhone')" class="min-w-[50px] min-h-[54px] rounded-2xl bg-atelier-700/40 border-2 border-atelier-700 text-slate-400 flex items-center justify-center">
-                        <i class="fa-solid fa-play"></i>
-                    </button>
+            <div class="space-y-4">
+                <div>
+                    <label for="login-phone-input" class="block text-xs font-extrabold uppercase text-orange-400 mb-1.5">
+                        <i class="fa-solid fa-phone mr-1"></i> Numéro de Téléphone Atelier
+                    </label>
+                    <div class="flex gap-2">
+                        <input type="tel" id="login-phone-input" value="07 11 40 91 29" placeholder="Ex: 07 11 40 91 29" inputmode="tel"
+                            class="flex-1 min-w-0 min-h-[56px] px-4 rounded-2xl bg-atelier-950 border-2 border-atelier-700 focus:border-orange-500 focus:outline-none text-lg font-extrabold tracking-wider text-white">
+                        <button id="btn-rec-loginPhone" type="button" onclick="toggleFieldVoice('loginPhone')" title="Enregistrer ma voix"
+                            class="min-w-[52px] min-h-[56px] rounded-2xl bg-red-600/20 border-2 border-red-500/50 text-red-300 flex items-center justify-center text-lg shrink-0 active:scale-95 transition">
+                            <i class="fa-solid fa-microphone"></i>
+                        </button>
+                        <button id="btn-play-loginPhone" type="button" onclick="playFieldVoice('loginPhone')" title="Écouter ma voix"
+                            class="min-w-[52px] min-h-[56px] rounded-2xl bg-atelier-700/40 border-2 border-atelier-700 text-slate-400 flex items-center justify-center text-lg shrink-0 active:scale-95 transition">
+                            <i class="fa-solid fa-play"></i>
+                        </button>
+                    </div>
                 </div>
-            </div>
 
-            <div>
-                <label for="login-pin-input" class="block text-xs font-extrabold uppercase text-slate-300 mb-1">Code PIN (4 chiffres)</label>
-                <input type="password" id="login-pin-input" maxlength="4" value="0777" inputmode="numeric" class="w-full min-h-[54px] px-3.5 rounded-2xl bg-atelier-950 border-2 border-atelier-700 text-xl font-black text-center tracking-[0.4em]">
-            </div>
+                <div>
+                    <label for="login-pin-input" class="block text-xs font-extrabold uppercase text-slate-300 mb-1.5">
+                        <i class="fa-solid fa-lock mr-1 text-orange-400"></i> Code PIN Secret (4 chiffres)
+                    </label>
+                    <input type="password" id="login-pin-input" maxlength="4" value="0777" placeholder="••••" inputmode="numeric"
+                        class="w-full min-h-[56px] px-4 rounded-2xl bg-atelier-950 border-2 border-atelier-700 focus:border-orange-500 focus:outline-none text-2xl font-black tracking-[0.5em] text-center text-white">
+                </div>
 
-            <button id="btn-login-submit" type="button" onclick="handlePhoneLogin()" class="w-full min-h-[60px] rounded-2xl bg-green-600 hover:bg-green-500 text-white font-black text-lg uppercase flex items-center justify-center gap-2 shadow-lg">
-                <i class="fa-solid fa-right-to-bracket"></i>
-                <span>ACCÉDER À MON ATELIER</span>
-            </button>
+                <button id="btn-login-submit" type="button" onclick="handlePhoneLogin()"
+                    class="w-full min-h-[62px] rounded-2xl bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 text-white font-black text-lg uppercase tracking-wide shadow-xl shadow-green-600/30 flex items-center justify-center gap-3 active:scale-95 transition">
+                    <i class="fa-solid fa-right-to-bracket text-xl"></i>
+                    <span>ACCÉDER À MON ATELIER</span>
+                </button>
+            </div>
         </div>
     </div>
 
-    <!-- APPLICATION PRINCIPALE -->
+    <!-- ===================================================================== -->
+    <!-- APPLICATION PRINCIPALE                                                -->
+    <!-- ===================================================================== -->
     <div id="app-shell" class="hidden flex-1 flex flex-col pb-24">
-        <header class="sticky top-0 z-30 bg-atelier-900 border-b-2 border-atelier-700 px-3 py-2.5 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-                <div class="font-black text-sm truncate">ATELIER COACH ALEXIS 777</div>
-                <div id="header-phone" class="text-xs font-bold text-emerald-400 truncate">07 11 40 91 29</div>
+
+        <!-- BARRE SUPÉRIEURE -->
+        <header class="sticky top-0 z-30 bg-atelier-900/95 backdrop-blur-md border-b-2 border-atelier-700 px-3 py-2.5 shadow-lg">
+            <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-11 h-11 rounded-2xl bg-orange-500 flex items-center justify-center text-atelier-950 shrink-0 shadow">
+                        <i class="fa-solid fa-motorcycle text-xl"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="font-display font-bold text-sm sm:text-base text-white truncate">
+                            ATELIER COACH ALEXIS 777
+                        </div>
+                        <div id="header-phone" class="text-xs font-extrabold text-emerald-400 truncate">
+                            07 11 40 91 29
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                    <button id="btn-install-pwa" type="button" onclick="triggerPwaInstall()" title="Installer l'application"
+                        class="hidden px-2.5 h-10 rounded-xl bg-orange-500 text-atelier-950 font-black text-xs items-center gap-1.5 active:scale-95 transition">
+                        <i class="fa-solid fa-download"></i>
+                        <span class="hidden sm:inline">Installer</span>
+                    </button>
+                    <button type="button" onclick="logoutWorkshop()"
+                        class="px-3 h-10 rounded-xl bg-atelier-800 border border-atelier-700 hover:border-orange-500 text-slate-200 text-xs font-extrabold flex items-center gap-1.5 active:scale-95 transition">
+                        <i class="fa-solid fa-phone-flip text-orange-400"></i>
+                        <span>Changer N°</span>
+                    </button>
+                </div>
             </div>
-            <button type="button" onclick="logoutWorkshop()" class="px-3 h-10 rounded-xl bg-atelier-800 border border-atelier-700 text-xs font-extrabold">
-                Changer N°
-            </button>
         </header>
 
-        <main class="flex-1 max-w-2xl w-full mx-auto p-3 space-y-4">
-            <!-- ONGLET MOTOS -->
-            <section id="tab-motos" class="space-y-3">
-                <div class="flex gap-2">
-                    <input type="text" id="search-input" oninput="renderMotosList()" placeholder="Rechercher client, moto, pièce..." class="flex-1 min-w-0 min-h-[52px] px-4 rounded-2xl bg-atelier-800 border-2 border-atelier-700 font-bold">
-                    <button id="btn-rec-searchQuery" type="button" onclick="toggleFieldVoice('searchQuery')" class="min-w-[48px] min-h-[52px] rounded-2xl bg-red-600/25 border-2 border-red-500/50 text-red-300 flex items-center justify-center">
+        <main class="flex-1 max-w-2xl w-full mx-auto px-3 pt-4">
+
+            <!-- ============================================================= -->
+            <!-- ONGLET 1 : MOTOS / CRÉDITS                                      -->
+            <!-- ============================================================= -->
+            <section id="tab-motos" class="space-y-4">
+                <div class="flex items-center gap-2">
+                    <div class="relative flex-1 min-w-0">
+                        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="text" id="search-input" oninput="renderMotosList()" placeholder="Nom client, téléphone, moto ou pièce..."
+                            class="w-full min-h-[54px] pl-10 pr-9 rounded-2xl bg-atelier-800 border-2 border-atelier-700 focus:border-orange-500 focus:outline-none text-sm sm:text-base font-bold text-white placeholder-slate-400">
+                        <button id="btn-clear-search" type="button" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 p-1">
+                            <i class="fa-solid fa-circle-xmark text-lg"></i>
+                        </button>
+                    </div>
+                    <button id="btn-rec-searchQuery" type="button" onclick="toggleFieldVoice('searchQuery')" title="Enregistrer ma voix pour la recherche"
+                        class="min-w-[48px] min-h-[54px] rounded-2xl bg-red-600/20 border-2 border-red-500/50 text-red-300 flex items-center justify-center shrink-0 active:scale-95 transition">
                         <i class="fa-solid fa-microphone"></i>
                     </button>
-                    <button id="btn-play-searchQuery" type="button" onclick="playFieldVoice('searchQuery')" class="min-w-[48px] min-h-[52px] rounded-2xl bg-atelier-700/40 border-2 border-atelier-700 text-slate-400 flex items-center justify-center">
+                    <button id="btn-play-searchQuery" type="button" onclick="playFieldVoice('searchQuery')" title="Écouter l'audio de recherche"
+                        class="min-w-[48px] min-h-[54px] rounded-2xl bg-atelier-700/40 border-2 border-atelier-700 text-slate-400 flex items-center justify-center shrink-0 active:scale-95 transition">
                         <i class="fa-solid fa-play"></i>
                     </button>
                 </div>
-                <div id="motos-list" class="space-y-3"></div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" id="filter-pending" onclick="setListFilter('pending')"
+                        class="min-h-[52px] px-3 rounded-2xl bg-red-600 text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow transition">
+                        <i class="fa-solid fa-motorcycle"></i>
+                        <span>À Récupérer (<span id="badge-pending-count">0</span>)</span>
+                    </button>
+                    <button type="button" id="filter-all" onclick="setListFilter('all')"
+                        class="min-h-[52px] px-3 rounded-2xl bg-atelier-800 border border-atelier-700 text-slate-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+                        <i class="fa-solid fa-list-check"></i>
+                        <span>Toutes (<span id="badge-all-count">0</span>)</span>
+                    </button>
+                </div>
+
+                <div id="motos-list-container" class="space-y-3"></div>
             </section>
 
-            <!-- ONGLET NOUVELLE MOTO -->
-            <section id="tab-new" class="hidden space-y-3">
-                <div class="bg-atelier-800 border-2 border-atelier-700 rounded-3xl p-4 space-y-3">
-                    <div class="font-black text-orange-400 uppercase text-sm">Nouvelle Moto & Voix</div>
+            <!-- ============================================================= -->
+            <!-- ONGLET 2 : NOUVELLE MOTO / FACTURE & ENVOI WHATSAPP           -->
+            <!-- ============================================================= -->
+            <section id="tab-new" class="hidden space-y-4">
 
+                <!-- ÉTAPE 1 : CLIENT, TÉLÉPHONE & ENGIN -->
+                <div class="bg-atelier-800 border-2 border-atelier-700 rounded-3xl p-4 space-y-4">
+                    <div class="flex items-center gap-2 text-orange-400 font-black text-sm uppercase">
+                        <span class="w-7 h-7 rounded-full bg-orange-500 text-atelier-950 flex items-center justify-center text-xs font-black">1</span>
+                        <span>Client, Téléphone & Engin</span>
+                    </div>
+
+                    <!-- Nom du client -->
                     <div>
-                        <label class="block text-xs font-bold text-slate-300 mb-1">Nom du Client *</label>
+                        <label for="input-client-name" class="block text-xs font-extrabold uppercase text-slate-300 mb-1">Nom du Client *</label>
                         <div class="flex gap-2">
-                            <input type="text" id="input-client-name" placeholder="Ex: Moussa" class="flex-1 min-w-0 min-h-[52px] px-3.5 rounded-2xl bg-atelier-950 border-2 border-atelier-700 font-bold">
-                            <button id="btn-rec-clientName" type="button" onclick="toggleFieldVoice('clientName')" class="min-w-[48px] min-h-[52px] rounded-2xl bg-red-600/25 border-2 border-red-500/50 text-red-300 flex items-center justify-center">
+                            <input type="text" id="input-client-name" placeholder="Ex: Moussa Koné"
+                                class="flex-1 min-w-0 min-h-[54px] px-4 rounded-2xl bg-atelier-950 border-2 border-atelier-700 focus:border-orange-500 focus:outline-none text-base font-bold text-white">
+                            <button id="btn-rec-clientName" type="button" onclick="toggleFieldVoice('clientName')" title="Enregistrer ma voix"
+                                class="min-w-[48px] min-h-[54px] rounded-2xl bg-red-600/20 border-2 border-red-500/50 text-red-300 flex items-center justify-center shrink-0 active:scale-95 transition">
                                 <i class="fa-solid fa-microphone"></i>
                             </button>
-                            <button id="btn-play-clientName" type="button" onclick="playFieldVoice('clientName')" class="min-w-[48px] min-h-[52px] rounded-2xl bg-atelier-700/40 border-2 border-atelier-700 text-slate-400 flex items-center justify-center">
+                            <button id="btn-play-clientName" type="button" onclick="playFieldVoice('clientName')" title="Écouter ma voix"
+                                class="min-w-[48px] min-h-[54px] rounded-2xl bg-atelier-700/40 border-2 border-atelier-700 text-slate-400 flex items-center justify-center shrink-0 active:scale-95 transition">
                                 <i class="fa-solid fa-play"></i>
                             </button>
                         </div>
                     </div>
 
+                    <!-- Téléphone client (WhatsApp) -->
                     <div>
-                        <label class="block text-xs font-bold text-slate-300 mb-1">Moto / Tricycle / Électrique *</label>
+                        <label for="input-client-phone" class="block text-xs font-extrabold uppercase text-emerald-400 mb-1">
+                            <i class="fa-brands fa-whatsapp mr-1"></i> Téléphone Client (pour envoi WhatsApp)
+                        </label>
                         <div class="flex gap-2">
-                            <input type="text" id="input-moto-model" placeholder="Ex: Apsonic 125" class="flex-1 min-w-0 min-h-[52px] px-3.5 rounded-2xl bg-atelier-950 border-2 border-atelier-700 font-bold">
-                            <button id="btn-rec-motoModel" type="button" onclick="toggleFieldVoice('motoModel')" class="min-w-[48px] min-h-[52px] rounded-2xl bg-red-600/25 border-2 border-red-500/50 text-red-300 flex items-center justify-center">
+                            <input type="tel" id="input-client-phone" placeholder="Ex: 07 08 09 10 11" inputmode="tel"
+                                class="flex-1 min-w-0 min-h-[54px] px-4 rounded-2xl bg-atelier-950 border-2 border-atelier-700 focus:border-emerald-500 focus:outline-none text-base font-bold text-white">
+                            <button id="btn-rec-clientPhone" type="button" onclick="toggleFieldVoice('clientPhone')" title="Enregistrer ma voix"
+                                class="min-w-[48px] min-h-[54px] rounded-2xl bg-red-600/20 border-2 border-red-500/50 text-red-300 flex items-center justify-center shrink-0 active:scale-95 transition">
                                 <i class="fa-solid fa-microphone"></i>
                             </button>
-                            <button id="btn-play-motoModel" type="button" onclick="playFieldVoice('motoModel')" class="min-w-[48px] min-h-[52px] rounded-2xl bg-atelier-700/40 border-2 border-atelier-700 text-slate-400 flex items-center justify-center">
+                            <button id="btn-play-clientPhone" type="button" onclick="playFieldVoice('clientPhone')" title="Écouter ma voix"
+                                class="min-w-[48px] min-h-[54px] rounded-2xl bg-atelier-700/40 border-2 border-atelier-700 text-slate-400 flex items-center justify-center shrink-0 active:scale-95 transition">
                                 <i class="fa-solid fa-play"></i>
                             </button>
                         </div>
+                    </div>
+
+                    <!-- Modèle engin -->
+                    <div>
+                        <label for="input-moto-model" class="block text-xs font-extrabold uppercase text-slate-300 mb-1">Moto / Tricycle / Électrique *</label>
+                        <div class="flex gap-2 mb-2">
+                            <input type="text" id="input-moto-model" placeholder="Ex: Apsonic 150cc"
+                                class="flex-1 min-w-0 min-h-[54px] px-4 rounded-2xl bg-atelier-950 border-2 border-atelier-700 focus:border-orange-500 focus:outline-none text-base font-bold text-white">
+                            <button id="btn-rec-motoModel" type="button" onclick="toggleFieldVoice('motoModel')" title="Enregistrer ma voix"
+                                class="min-w-[48px] min-h-[54px] rounded-2xl bg-red-600/20 border-2 border-red-500/50 text-red-300 flex items-center justify-center shrink-0 active:scale-95 transition">
+                                <i class="fa-solid fa-microphone"></i>
+                            </button>
+                            <button id="btn-play-motoModel" type="button" onclick="playFieldVoice('motoModel')" title="Écouter ma voix"
+                                class="min-w-[48px] min-h-[54px] rounded-2xl bg-atelier-700/40 border-2 border-atelier-700 text-slate-400 flex items-center justify-center shrink-0 active:scale-95 transition">
+                                <i class="fa-solid fa-play"></i>
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" onclick="pickMoto('Apsonic 125cc')" class="min-h-[42px] px-2 rounded-xl bg-atelier-900 border border-atelier-700 hover:border-orange-500 font-extrabold text-xs truncate">Apsonic</button>
+                            <button type="button" onclick="pickMoto('Sanya 150cc')" class="min-h-[42px] px-2 rounded-xl bg-atelier-900 border border-atelier-700 hover:border-orange-500 font-extrabold text-xs truncate">Sanya</button>
+                            <button type="button" onclick="pickMoto('TVS 125cc')" class="min-h-[42px] px-2 rounded-xl bg-atelier-900 border border-atelier-700 hover:border-orange-500 font-extrabold text-xs truncate">TVS</button>
+                            <button type="button" onclick="pickMoto('Yamaha 125cc')" class="min-h-[42px] px-2 rounded-xl bg-atelier-900 border border-atelier-700 hover:border-orange-500 font-extrabold text-xs truncate">Yamaha</button>
+                            <button type="button" onclick="pickMoto('Tricycle 200cc')" class="min-h-[42px] px-2 rounded-xl bg-atelier-900 border border-atelier-700 hover:border-orange-500 font-extrabold text-xs truncate">Tricycle</button>
+                            <button type="button" onclick="pickMoto('Moto Électrique')" class="min-h-[42px] px-2 rounded-xl bg-atelier-900 border border-atelier-700 hover:border-orange-500 font-extrabold text-xs text-orange-300 truncate">Électrique</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ÉTAPE 2 : PIÈCES & PRIX -->
+                <div class="bg-atelier-800 border-2 border-atelier-700 rounded-3xl p-4 space-y-3">
+                    <div class="flex items-center gap-2 text-orange-400 font-black text-sm uppercase">
+                        <span class="w-7 h-7 rounded-full bg-orange-500 text-atelier-950 flex items-center justify-center text-xs font-black">2</span>
+                        <span>Pièces Remplacées & Prix (FCFA)</span>
                     </div>
 
                     <div class="flex gap-2">
-                        <input type="text" id="input-part-name" placeholder="Pièce (ex: Bougie)" class="flex-1 min-w-0 min-h-[52px] px-3.5 rounded-2xl bg-atelier-950 border-2 border-atelier-700 font-bold">
-                        <input type="number" id="input-part-price" placeholder="FCFA" inputmode="numeric" class="w-28 min-h-[52px] px-3 rounded-2xl bg-atelier-950 border-2 border-atelier-700 font-black text-orange-400">
-                        <button type="button" onclick="addPart()" class="min-w-[50px] min-h-[52px] rounded-2xl bg-orange-500 text-atelier-950 font-black text-xl">+</button>
-                    </div>
-
-                    <div id="draft-parts-list" class="space-y-2"></div>
-
-                    <div class="flex justify-between items-center pt-2 border-t border-atelier-700 font-black">
-                        <span>TOTAL :</span>
-                        <span id="draft-total" class="text-xl text-orange-400">0 FCFA</span>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-300 mb-1">Avance payée (0 = Crédit)</label>
-                        <input type="number" id="input-advance-paid" value="0" oninput="updateDraftTotal()" inputmode="numeric" class="w-full min-h-[52px] px-3.5 rounded-2xl bg-atelier-950 border-2 border-atelier-700 font-black text-emerald-400">
-                    </div>
-
-                    <button type="button" onclick="saveMoto()" class="w-full min-h-[58px] rounded-2xl bg-green-600 hover:bg-green-500 font-black text-lg uppercase">
-                        ENREGISTRER LA MOTO
-                    </button>
-                </div>
-            </section>
-
-            <!-- ONGLET BILAN -->
-            <section id="tab-bilan" class="hidden space-y-3">
-                <div class="bg-red-600 rounded-3xl p-5">
-                    <div class="text-xs font-black uppercase">Total Crédits / À Récupérer</div>
-                    <div id="bilan-credits" class="text-3xl font-black mt-1">0 FCFA</div>
-                </div>
-                <div class="bg-emerald-600 rounded-3xl p-5">
-                    <div class="text-xs font-black uppercase">Total Encaissé</div>
-                    <div id="bilan-paid" class="text-3xl font-black mt-1">0 FCFA</div>
-                </div>
-            </section>
-        </main>
-
-        <nav class="fixed bottom-0 inset-x-0 bg-atelier-900 border-t-2 border-atelier-700 p-2 grid grid-cols-3 gap-2">
-            <button type="button" onclick="switchTab('motos')" class="min-h-[54px] rounded-2xl bg-orange-500 text-atelier-950 font-black text-xs">Motos / Crédits</button>
-            <button type="button" onclick="switchTab('new')" class="min-h-[54px] rounded-2xl bg-atelier-800 font-black text-xs">Nouvelle Moto</button>
-            <button type="button" onclick="switchTab('bilan')" class="min-h-[54px] rounded-2xl bg-atelier-800 font-black text-xs">Mon Bilan</button>
-        </nav>
-    </div>
-
-    <script>
-        let currentPhone = "";
-        let motos = [];
-        let draftParts = [];
-        let fieldAudios = {};
-        let recorder = null;
-        let chunks = [];
-        let activeField = null;
-        let playingAudio = null;
-
-        function toast(msg, type = "info") {
-            const box = document.getElementById("toast-box");
-            const el = document.createElement("div");
-            const cls = type === "error" ? "bg-red-600 border-red-400" : type === "success" ? "bg-emerald-600 border-emerald-400" : "bg-atelier-800 border-orange-500";
-            el.className = `px-4 py-3 rounded-2xl border-2 font-extrabold text-sm shadow-xl ${cls}`;
-            el.textContent = msg;
-            box.appendChild(el);
-            setTimeout(() => el.remove(), 2800);
-        }
-
-        function fmt(n) {
-            return `${Math.max(0, Math.round(Number(n) || 0)).toLocaleString("fr-FR")} FCFA`;
-        }
-
-        function handlePhoneLogin() {
-            const digits = (document.getElementById("login-phone-input").value || "").replace(/\D/g, "");
-            const pin = (document.getElementById("login-pin-input").value || "").replace(/\D/g, "");
-            if (digits.length < 8) {
-                toast("Entrez un numéro valide (8 chiffres minimum).", "error");
-                return;
-            }
-            if (pin.length !== 4) {
-                toast("Entrez un code PIN à 4 chiffres.", "error");
-                return;
-            }
-            const savedPin = localStorage.getItem("alexis777_pin_" + digits);
-            if (savedPin && savedPin !== pin) {
-                toast("Code PIN incorrect pour ce numéro.", "error");
-                return;
-            }
-            localStorage.setItem("alexis777_pin_" + digits, pin);
-            currentPhone = digits;
-            document.getElementById("header-phone").textContent = digits;
-            document.getElementById("auth-screen").classList.add("hidden");
-            document.getElementById("app-shell").classList.remove("hidden");
-            loadMotos();
-            toast("Atelier ouvert !", "success");
-        }
-
-        function logoutWorkshop() {
-            currentPhone = "";
-            document.getElementById("app-shell").classList.add("hidden");
-            document.getElementById("auth-screen").classList.remove("hidden");
-        }
-
-        function loadMotos() {
-            try {
-                motos = JSON.parse(localStorage.getItem("alexis777_motos_" + currentPhone) || "[]");
-            } catch (e) {
-                motos = [];
-            }
-            renderMotosList();
-            updateBilan();
-        }
-
-        function saveMotosStorage() {
-            localStorage.setItem("alexis777_motos_" + currentPhone, JSON.stringify(motos));
-        }
-
-        function switchTab(tab) {
-            ["motos", "new", "bilan"].forEach(t => {
-                document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
-            });
-            if (tab === "bilan") updateBilan();
-        }
-
-        function addPart() {
-            const name = document.getElementById("input-part-name").value.trim();
-            const price = parseInt(document.getElementById("input-part-price").value, 10);
-            if (!name || isNaN(price) || price <= 0) {
-                toast("Saisissez la pièce et le prix.", "error");
-                return;
-            }
-            draftParts.push({ name, price });
-            document.getElementById("input-part-name").value = "";
-            document.getElementById("input-part-price").value = "";
-            renderDraftParts();
-            updateDraftTotal();
-        }
-
-        function renderDraftParts() {
-            const el = document.getElementById("draft-parts-list");
-            el.innerHTML = draftParts.map((p, i) => `
-                <div class="flex justify-between items-center bg-atelier-950 px-3.5 py-2.5 rounded-xl border border-atelier-700">
-                    <span class="font-bold text-sm">${p.name}</span>
-                    <span class="font-black text-sm text-orange-400">${fmt(p.price)}</span>
-                </div>
-            `).join("");
-        }
-
-        function updateDraftTotal() {
-            const total = draftParts.reduce((s, p) => s + p.price, 0);
-            document.getElementById("draft-total").textContent = fmt(total);
-        }
-
-        function saveMoto() {
-            const clientName = document.getElementById("input-client-name").value.trim();
-            const motoModel = document.getElementById("input-moto-model").value.trim() || "Moto";
-            const paid = Math.max(0, parseInt(document.getElementById("input-advance-paid").value, 10) || 0);
-            if (!clientName) {
-                toast("Entrez le nom du client.", "error");
-                return;
-            }
-            if (draftParts.length === 0) {
-                toast("Ajoutez au moins une pièce.", "error");
-                return;
-            }
-            const total = draftParts.reduce((s, p) => s + p.price, 0);
-            motos.unshift({
-                id: "m_" + Date.now(),
-                clientName,
-                motoModel,
-                parts: [...draftParts],
-                paidAmount: Math.min(paid, total),
-                fieldAudios: { ...fieldAudios }
-            });
-            saveMotosStorage();
-            draftParts = [];
-            fieldAudios = {};
-            document.getElementById("input-client-name").value = "";
-            document.getElementById("input-moto-model").value = "";
-            document.getElementById("input-advance-paid").value = "0";
-            renderDraftParts();
-            updateDraftTotal();
-            renderMotosList();
-            updateBilan();
-            switchTab("motos");
-            toast("Moto enregistrée !", "success");
-        }
-
-        function renderMotosList() {
-            const q = (document.getElementById("search-input").value || "").trim().toLowerCase();
-            const list = motos.filter(m => !q || (m.clientName || "").toLowerCase().includes(q) || (m.motoModel || "").toLowerCase().includes(q));
-            const box = document.getElementById("motos-list");
-            if (list.length === 0) {
-                box.innerHTML = `<div class="text-center py-10 text-slate-400 font-bold">Aucune moto enregistrée.</div>`;
-                return;
-            }
-            box.innerHTML = list.map(m => {
-                const total = (m.parts || []).reduce((s, p) => s + (Number(p.price) || 0), 0);
-                const rem = Math.max(0, total - (Number(m.paidAmount) || 0));
-                return `
-                    <div class="bg-atelier-800 border-2 border-atelier-700 rounded-2xl p-4 space-y-2">
-                        <div class="flex justify-between items-start gap-2">
-                            <div>
-                                <div class="font-black text-lg">${m.clientName}</div>
-                                <div class="text-xs font-bold text-orange-400">${m.motoModel}</div>
-                            </div>
-                            <div class="text-right">
-                                <div class="text-[11px] text-slate-400">Reste</div>
-                                <div class="font-black text-base ${rem > 0 ? "text-red-400" : "text-emerald-400"}">${fmt(rem)}</div>
-                            </div>
-                        </div>
-                        <div class="text-xs text-slate-300">Total : <strong>${fmt(total)}</strong></div>
-                    </div>
-                `;
-            }).join("");
-        }
-
-        function updateBilan() {
-            let credits = 0;
-            let paid = 0;
-            motos.forEach(m => {
-                const total = (m.parts || []).reduce((s, p) => s + (Number(p.price) || 0), 0);
-                const p = Math.min(total, Math.max(0, Number(m.paidAmount) || 0));
-                paid += p;
-                credits += Math.max(0, total - p);
-            });
-            document.getElementById("bilan-credits").textContent = fmt(credits);
-            document.getElementById("bilan-paid").textContent = fmt(paid);
-        }
-
-        async function toggleFieldVoice(key) {
-            if (recorder && recorder.state === "recording") {
-                recorder.stop();
-                return;
-            }
-            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                toast("Micro non disponible sur ce navigateur.", "error");
-                return;
-            }
-            try {
-                if (playingAudio) { playingAudio.pause(); playingAudio = null; }
-                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                chunks = [];
-                activeField = key;
-                recorder = new MediaRecorder(stream);
-                recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
-                recorder.onstop = () => {
-                    stream.getTracks().forEach(t => t.stop());
-                    const btn = document.getElementById("btn-rec-" + activeField);
-                    if (btn) btn.classList.remove("mic-active");
-                    const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
-                    chunks = [];
-                    const savedKey = activeField;
-                    activeField = null;
-                    if (blob.size === 0) return;
-                    const reader = new FileReader();
-                    reader.onloadend = () => {
-                        fieldAudios[savedKey] = reader.result;
-                        const playBtn = document.getElementById("btn-play-" + savedKey);
-                        if (playBtn) playBtn.className = "min-w-[48px] min-h-[52px] rounded-2xl bg-emerald-600/25 border-2 border-emerald-500 text-emerald-300 flex items-center justify-center";
-                        toast("Voix enregistrée !", "success");
-                    };
-                    reader.readAsDataURL(blob);
-                };
-                recorder.start();
-                const btn = document.getElementById("btn-rec-" + key);
-                if (btn) btn.classList.add("mic-active");
-                toast("Enregistrement en cours... Appuyez pour arrêter.", "info");
-            } catch (e) {
-                toast("Autorisez l'accès au micro.", "error");
-            }
-        }
-
-        function playFieldVoice(key) {
-            const src = fieldAudios[key];
-            if (!src) {
-                toast("Aucun enregistrement vocal sur ce champ.", "info");
-                return;
-            }
-            if (playingAudio) playingAudio.pause();
-            playingAudio = new Audio(src);
-            playingAudio.play().catch(() => toast("Lecture impossible.", "error"));
-        }
-    </script>
-</body>
-</html>
+                        <input type="te
